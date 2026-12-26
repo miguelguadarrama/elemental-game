@@ -1,6 +1,6 @@
 # Elemental: Game Design
 
-*Working title. Draft 4. Items marked **(proposed)** are suggestions still awaiting a decision.*
+*Working title. Draft 5. Items marked **(proposed)** are suggestions still awaiting a decision.*
 
 ## 1. The pitch
 
@@ -83,13 +83,13 @@ Larger recipes arrive as a milestone, so the player learns a new way to play par
 Two consequences to design for:
 
 - **Combining needs a button.** If A + B makes one thing and A + B + C makes another, the game cannot fire as soon as two orbs touch. Once a third slot opens, the player presses **Fuse**.
-- **Guessing stops working.** With 200 discovered elements there are about 20,000 possible pairs but over 1.3 million possible triples. So a locked entry should show **how many ingredients** it needs, and a near miss should say so ("two of these belong together").
+- **Guessing stops working.** With 200 discovered elements there are about 20,000 possible pairs but over 1.3 million possible triples, and with 400 there are over 10 million. So a locked entry should show **how many ingredients** it needs, and a near miss should say so ("two of these belong together").
 
 ## 5. World structure
 
-**(proposed)** About **600 elements** across roughly 20 tiers, grouped into seven eras.
+**600 elements** (the four starters included) across Tiers 0 to 20, grouped into seven eras.
 
-| Era | Tiers | Elements (approx.) | Content | Backdrop |
+| Era | Tiers | Elements | Content | Backdrop |
 |---|---|---|---|---|
 | I. Primordial | 0–3 | 50 | Matter, weather, first life | Bare land, a cave mouth, water, a distant volcano |
 | II. Life | 4–6 | 90 | Plants, animals, ecosystems | Greenery spreads, animals move through |
@@ -99,7 +99,7 @@ Two consequences to design for:
 | VI. Modern | 14–15 | 100 | Flight, computing, today | Skyline, traffic, aircraft, lit windows |
 | VII. Future | 16–20 | 100 | Speculative technology, space | Arcologies, orbital structures, other worlds |
 
-Eras can be released one at a time, with I to III (about 200) as the first playable world.
+Eras can be released one at a time, with I to III (200 elements) as the first playable world.
 
 ### Realism
 
@@ -108,9 +108,9 @@ Eras can be released one at a time, with I to III (about 200) as the first playa
 | Elements | Real things only | Speculative, cosmic, mythic |
 | Recipes | Defensible by physics, biology or history | Follow their own internal logic |
 
-"Realistic" here means simplified but not wrong. A recipe names the key ingredients, not every step. Order should respect history: stone tools come before metal, and writing before printing.
+"Realistic" here means simplified but not wrong. A recipe names the key ingredients, not every step. Order should respect history: stone tools come before metal, and writing before printing. Made things need a maker.
 
-Future elements should still grow from real ones (Rocket + Planet leads to Colony), so the shift feels earned.
+Future elements should still grow from real ones (Rocket + Planet + Space Station leads to Colony), so the shift feels earned.
 
 ### Categories
 
@@ -121,105 +121,30 @@ Future elements should still grow from real ones (Rocket + Planet leads to Colon
 | Life | Organisms | Ecosystems, animals, people | Green |
 | Craft | Made things | Architecture, machines, computing | Violet |
 
-The richest recipes **cross categories** (Life + Craft = Farm), so no branch can be finished in isolation.
+The richest recipes **cross categories** (Human + Wheat = Farm), so no branch can be finished in isolation.
 
-## 6. Sample world (first 40 elements)
+## 6. The element catalogue
 
-> **Spoilers.** This section is for designers. Players never see it.
+All 600 elements, with their recipes, categories and story sentences, are in [ELEMENT_RECIPES.md](ELEMENT_RECIPES.md). It is the **single source** for recipes, so this document does not repeat them.
 
-### Tier 0: Origins (4)
+> **Spoilers.** The catalogue is for designers. Players never see it.
 
-🔥 Fire · 💧 Water · 🪨 Earth · 🌬️ Air
+| Recipe size | Elements |
+|---|---:|
+| Two ingredients | 318 |
+| Three ingredients | 256 |
+| Four ingredients | 22 |
+| Starting elements | 4 |
 
-### Tier 1 (9)
+After any recipe change, run `python3 tools/validate.py`. It checks:
 
-| Result | Recipe |
-|---|---|
-| Steam | Fire + Water |
-| Lava | Fire + Earth |
-| Energy | Fire + Air |
-| Mud | Water + Earth |
-| Mist | Water + Air |
-| Dust | Earth + Air |
-| Sea | Water + Water |
-| Wind | Air + Air |
-| Mountain | Earth + Earth |
+- unique names and recipes, known ingredients and a story for every element;
+- tiers consistent with R4, and recipe sizes allowed for each era;
+- the size of each era and the catalogue's summary table;
+- that crafted things from Tier 7 on have a primate or human somewhere in their history;
+- required history for key elements (satellites need rockets, fur comes after mammals).
 
-### Tier 2 (8)
-
-| Result | Recipe |
-|---|---|
-| Stone | Lava + Water |
-| Clay | Mud + Fire |
-| Cloud | Mist + Air |
-| Ash | Dust + Fire |
-| Salt | Sea + Fire |
-| Life | Sea + Energy |
-| Soil | Mud + Dust |
-| Wave | Sea + Wind |
-
-### Tier 3: categories open (8)
-
-| Result | Recipe | Category |
-|---|---|---|
-| Sand | Stone + Wave | Matter |
-| Metal | Stone + Fire | Matter |
-| Rain | Cloud + Water | Sky |
-| Lightning | Cloud + Energy | Sky |
-| Plant | Life + Soil | Life |
-| Microbe | Life + Water | Life |
-| Brick | Clay + Fire | Craft |
-| Tool | Stone + Stone | Craft |
-
-### Tier 4 (5)
-
-| Result | Recipe | Category |
-|---|---|---|
-| Glass | Sand + Fire | Matter |
-| Rainbow | Rain + Energy | Sky |
-| Tree | Plant + Soil | Life |
-| Fish | Microbe + Sea | Life |
-| Wall | Brick + Brick | Craft |
-
-### Tier 5 (3)
-
-| Result | Recipe | Category |
-|---|---|---|
-| Creature | Fish + Soil | Life |
-| Wood | Tree + Tool | Craft |
-| Lens | Glass + Tool | Craft |
-
-### Tier 6 (3)
-
-| Result | Recipe | Category |
-|---|---|---|
-| Human | Creature + Tool | Life |
-| House | Wall + Wood | Craft |
-| Telescope | Lens + Lens | Craft |
-
-These tiers are compressed to show the mechanics. In the full world, elements such as Human and Telescope would sit much higher, with many steps filled in (evolution before Human, for example). Several recipes here still need a realism pass.
-
-### One path, all the way up
-
-```mermaid
-flowchart LR
-    Fire --> Lava
-    Earth --> Lava
-    Lava --> Stone
-    Water --> Stone
-    Water --> Sea
-    Air --> Wind
-    Sea --> Wave
-    Wind --> Wave
-    Stone --> Sand
-    Wave --> Sand
-    Sand --> Glass
-    Fire --> Glass
-    Stone -- x2 --> Tool
-    Glass --> Lens
-    Tool --> Lens
-    Lens -- x2 --> Telescope
-```
+The validator cannot judge whether a recipe makes sense. That still needs reading, and playtesting.
 
 ## 7. The Index
 
@@ -233,14 +158,14 @@ The index lists every element from the first minute. It **never shows recipes fo
 
 ```
 ┌─ INDEX ─────────────────────────  17 / 600 ─┐
-│ ERA I · TIER 2                        6 / 8 │
+│ ERA I · TIER 2                       6 / 13 │
 │  [Stone ✦]  [Clay ✦]  [Cloud ✦]  [Ash ✦]    │
 │  [Life  ✦]  [Soil ✦]  [▓ Salt]   [▓ Wave]   │
 │                                             │
-│ ERA I · TIER 3                        0 / 7 │
+│ ERA I · TIER 3                       0 / 24 │
 │  [▓ Sand] [▓ Metal] [▓ Rain] ...            │
 │                                             │
-│ ERA I · TIER 4                        0 / 6 │
+│ ERA II · TIER 4                      0 / 31 │
 │  [▓▓▓]  [▓▓▓]  [▓▓▓]  [▓▓▓] ...             │
 └─────────────────────────────────────────────┘
 ```
@@ -251,20 +176,25 @@ At this size the index also needs search, filters (era, category, not yet found)
 
 Every discovered element has a full description page. Its centrepiece is the **story**: everything that had to exist first, told step by step from the four origins up to the element itself.
 
-Example, the story of the Telescope:
+Example: the Telescope depends on 47 earlier elements. Its **highlights** follow the highest-tier ingredient at each step:
 
-| Step | Made | From | Told as |
+| Tier | Made | From | Told as |
 |---|---|---|---|
-| 1 | Lava | Fire + Earth | Heat melts the ground. |
-| 2 | Sea | Water + Water | Water gathers into an ocean. |
-| 3 | Wind | Air + Air | The air begins to move. |
-| 4 | Stone | Lava + Water | Lava cools into rock. |
-| 5 | Wave | Sea + Wind | Wind drives the water. |
-| 6 | Tool | Stone + Stone | One stone shapes another. |
-| 7 | Sand | Stone + Wave | Waves grind rock into grains. |
-| 8 | Glass | Sand + Fire | Great heat fuses sand. |
-| 9 | Lens | Glass + Tool | Glass is ground into a curve. |
-| 10 | Telescope | Lens + Lens | Two lenses bring far things near. |
+| 0 | Water | (starting element) | Water flows into every hollow it finds. |
+| 1 | Sea | Water + Water | Water gathers in a vast basin. |
+| 2 | Life | Sea + Energy | Energy may have fueled the first self-copying chemistry in ancient seas. |
+| 3 | Fish | Life + Wave | In moving water, early animals evolve fins and swim. |
+| 4 | Amphibian | Fish + Mud | Descendants of finned swimmers haul themselves onto muddy shores. |
+| 5 | Mammal | Amphibian + Egg | From early four-legged egg layers come animals that nurse their young. |
+| 6 | Primate | Mammal + Tree | Grasping hands help a climber move between branches. |
+| 7 | Hominin | Primate + Grassland | Early members of the human lineage walk upright across open ground. |
+| 8 | Human | Hominin + Tool | Among toolmaking hominins, our species passes skills from generation to generation. |
+| 9 | Wheel | Human + Wood + Axe | A woodworker shapes timber into a rolling disk with an axe. |
+| 10 | Mill | Wheel + Grinding Stone | A turning wheel drives a stone that grinds grain. |
+| 11 | Lens | Glass + Mill + Pumice | A turning wheel and fine abrasive polish glass into a curve. |
+| 12 | Telescope | Lens + Lens | Two lenses bring far things near. |
+
+The full story adds the side branches, such as how Pumice was found.
 
 How it works:
 
@@ -272,7 +202,7 @@ How it works:
 - **Built automatically.** With one recipe per element, the chain follows from the recipe data. The only extra writing is one sentence per element.
 - **Each element appears once**, in tier order, even if it is used many times.
 
-Late elements may have hundreds of ancestors (a Car could need most of the early world), so long stories need structure:
+Stories get long. A Car has 58 earlier elements, and the longest chain in the catalogue has 267, so they need structure:
 
 - **Chapters by era**, each shown against its backdrop, collapsible.
 - **Highlights first:** the key turning points, with the full chain one click away.
@@ -386,7 +316,7 @@ Also: a reduced-motion setting, and category cues that do not rely on colour alo
 
 ## 14. Open questions
 
-1. Is ~600 elements the right size, and do Eras I to III (~200) work as the first release?
+1. Do Eras I to III (200 elements) work as the first release?
 2. Do keystones and hint points (section 8) feel right?
 3. Should the backdrop be one place across time, or a new location per era?
 4. Are the slot stages right (3 from Era IV, 4 from Era VI)?
@@ -394,7 +324,7 @@ Also: a reduced-motion setting, and category cues that do not rely on colour alo
 
 ## 15. Next steps
 
-1. **Art test:** the opening cave scene with firelight and water, plus about 12 elements, all drawn in code.
-2. **Recipe list:** grow from 40 to the ~200 of Eras I to III, with the validator and a realism review.
+1. **Art test:** compare the approaches in `graphic-test/`, and add the opening cave scene with firelight and water.
+2. **Recipe review:** read through Eras I to III for sense and guessability before building on them.
 3. **Prototype:** a plain playable version to test whether discovery is fun.
 4. Combine the three into a first playable slice.

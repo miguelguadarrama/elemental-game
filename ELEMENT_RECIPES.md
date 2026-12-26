@@ -1,6 +1,6 @@
 # Elemental recipes
 
-> **Designer reference · Full spoilers.** This proposed catalog expands [GAME_DESIGN.md](GAME_DESIGN.md) (Draft 4) to **600 elements**. Players start with four and discover the other **596** by crafting.
+> **Designer reference · Full spoilers.** This proposed catalog expands [GAME_DESIGN.md](GAME_DESIGN.md) (Draft 5) to **600 elements**. Players start with four and discover the other **596** by crafting.
 
 ## Recipe index
 
@@ -9,11 +9,11 @@
 | I. Primordial | [0](#tier-0) · [1](#tier-1) · [2](#tier-2) · [3](#tier-3) | 50 | 46 | 0 | 0 |
 | II. Life | [4](#tier-4) · [5](#tier-5) · [6](#tier-6) | 90 | 90 | 0 | 0 |
 | III. Stone Age | [7](#tier-7) · [8](#tier-8) | 60 | 60 | 0 | 0 |
-| IV. Civilization | [9](#tier-9) · [10](#tier-10) · [11](#tier-11) | 100 | 54 | 46 | 0 |
+| IV. Civilization | [9](#tier-9) · [10](#tier-10) · [11](#tier-11) | 100 | 52 | 48 | 0 |
 | V. Industry | [12](#tier-12) · [13](#tier-13) | 100 | 39 | 61 | 0 |
-| VI. Modern | [14](#tier-14) · [15](#tier-15) | 100 | 22 | 62 | 16 |
-| VII. Future | [16](#tier-16) · [17](#tier-17) · [18](#tier-18) · [19](#tier-19) · [20](#tier-20) | 100 | 10 | 85 | 5 |
-| **Total** | **21 tiers** | **600** | **321** | **254** | **21** |
+| VI. Modern | [14](#tier-14) · [15](#tier-15) | 100 | 22 | 61 | 17 |
+| VII. Future | [16](#tier-16) · [17](#tier-17) · [18](#tier-18) · [19](#tier-19) · [20](#tier-20) | 100 | 9 | 86 | 5 |
+| **Total** | **21 tiers** | **600** | **318** | **256** | **22** |
 
 The first playable release can end at [Tier 8](#tier-8) with 200 elements, including all four starters.
 
@@ -24,11 +24,13 @@ The first playable release can end at [Tier 8](#tier-8) with 200 elements, inclu
 - **Story** gives one sentence for the discovery page. Follow ingredients back to the starters, include each element once, then read in ascending tier and ID order.
 - **Category** follows the design’s four families. For living things, a pairing can identify a habitat or trait. Mammal + Cave reveals Bat. For instruments, the result can be an observation. Telescope + Tide reveals Moon.
 
-### Changes from the sample
+### How people enter the world
 
-All 40 sample names remain. This version keeps 24 of the sample’s 36 recipes, including all nine opening pairs and the route from Stone and Wave through Sand to Glass.
+A primate using a stone introduces Tool in Tier 7. Hominin and Tool lead to Human in Tier 8. Crafted things from Tier 7 on trace back to one of these makers. Humans can then build a Furnace to smelt Metal or shape a Wheel to power a Mill. The mill polishes Glass into a Lens in Tier 11, so Telescope arrives in Tier 12.
 
-The other 12 recipes change to make room for natural processes and human inventions. A primate using a stone introduces Tool in Tier 7. Hominin and Tool lead to Human in Tier 8. Humans can then build a Furnace to smelt Metal or shape a Wheel to power a Mill. The mill polishes Glass into a Lens in Tier 11, so Telescope arrives in Tier 12.
+### Checking changes
+
+Run `python3 tools/validate.py` after editing any recipe. It checks the rules, the era sizes, the summary table and the required history of key elements.
 
 ## I. Primordial
 
@@ -79,12 +81,12 @@ The other 12 recipes change to make room for natural processes and human inventi
 |---:|---|---|---|---|
 | 027 | Algae | Life + Sea | Life | Photosynthetic organisms drift through the sunlit sea. |
 | 028 | Beach | Wave + Island | Matter | Waves pile loose sediment along the island shore. |
-| 029 | Blizzard | Snow + Wind | Sky | Wind whips up enough snow to hide the horizon. |
-| 030 | Boulder | Stone + Stone | Matter | A fracture splits a great block from a rock face. |
-| 031 | Cave | Stone + Water | Matter | Seeping water slowly dissolves a passage through rock. |
-| 032 | Cliff | Mountain + Wave | Matter | Surf undercuts the foot of a mountain. |
-| 033 | Creature | Life + Life | Life | Specialized cells work together in a single animal. |
-| 034 | Crystal | Salt + Salt | Matter | Salt builds a repeating pattern as its crystals grow. |
+| 029 | Boulder | Stone + Stone | Matter | A fracture splits a great block from a rock face. |
+| 030 | Cave | Stone + Water | Matter | Seeping water slowly dissolves a passage through rock. |
+| 031 | Cliff | Mountain + Wave | Matter | Surf undercuts the foot of a mountain. |
+| 032 | Creature | Life + Life | Life | Specialized cells work together in a single animal. |
+| 033 | Crystal | Salt + Salt | Matter | Salt builds a repeating pattern as its crystals grow. |
+| 034 | Fish | Life + Wave | Life | In moving water, early animals evolve fins and swim. |
 | 035 | Fog | Cloud + Earth | Sky | A cloud settles against the ground. |
 | 036 | Geyser | Hot Spring + Steam | Matter | Trapped steam drives a column of hot water skyward. |
 | 037 | Glacier | Snow + Snow | Matter | Layer upon layer of snow compresses into moving ice. |
@@ -108,15 +110,15 @@ The other 12 recipes change to make room for natural processes and human inventi
 
 | ID | Element | Recipe | Category | Story |
 |---:|---|---|---|---|
-| 051 | Ash | Plant + Fire | Matter | A burned plant leaves a powder of minerals. |
-| 052 | Canyon | River + Stone | Matter | Flowing water carves a deep gorge through rock. |
-| 053 | Delta | River + Sea | Matter | A slowing river lays down sediment at its mouth. |
-| 054 | Desert | Sand + Wind | Matter | Wind sculpts dunes across dry land. |
-| 055 | Egg | Creature + Life | Life | A protective casing gives a developing animal a place to grow. |
-| 056 | Fish | Creature + Sea | Life | Fins steer a swimmer through the sea. |
-| 057 | Flower | Plant + Sunlight | Life | Petals unfold in the sunlight. |
-| 058 | Fungus | Life + Shadow | Life | In the shade, branching threads feed on decaying matter. |
-| 059 | Fur | Creature + Snow | Life | A dense coat traps warmth against the cold. |
+| 051 | Amphibian | Fish + Mud | Life | Descendants of finned swimmers haul themselves onto muddy shores. |
+| 052 | Ash | Plant + Fire | Matter | A burned plant leaves a powder of minerals. |
+| 053 | Blizzard | Snow + Storm | Sky | A storm drives enough snow to hide the horizon. |
+| 054 | Canyon | River + Stone | Matter | Flowing water carves a deep gorge through rock. |
+| 055 | Delta | River + Sea | Matter | A slowing river lays down sediment at its mouth. |
+| 056 | Desert | Sand + Wind | Matter | Wind sculpts dunes across dry land. |
+| 057 | Egg | Creature + Life | Life | A protective casing gives a developing animal a place to grow. |
+| 058 | Flower | Plant + Sunlight | Life | Petals unfold in the sunlight. |
+| 059 | Fungus | Life + Shadow | Life | In the shade, branching threads feed on decaying matter. |
 | 060 | Glass | Sand + Fire | Matter | Intense heat fuses silica grains into glass. |
 | 061 | Grass | Plant + Wind | Life | Flexible blades bend with the breeze. |
 | 062 | Gravel | Boulder + Wave | Matter | Surf breaks large rocks into smaller stones. |
@@ -131,19 +133,19 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 071 | Plankton | Microbe + Sea | Life | Tiny organisms drift with ocean currents. |
 | 072 | Quartz | Sand + Crystal | Matter | Many grains of sand are fragments of quartz crystals. |
 | 073 | Rainbow | Rain + Sunlight | Sky | Raindrops split sunlight into bands of color. |
-| 074 | Shell | Creature + Stone | Life | An animal builds a hard covering from dissolved minerals. |
-| 075 | Thunder | Lightning + Air | Sky | Air heated by lightning expands with a crash. |
-| 076 | Tide | Beach + Sea | Sky | The shoreline marks the rise and fall of the sea. |
-| 077 | Tornado | Storm + Wind | Sky | Rotating winds reach down from a storm cloud. |
-| 078 | Tree | Plant + Soil | Life | Roots anchor a growing trunk in the soil. |
-| 079 | Waterfall | River + Cliff | Matter | A river spills over a sudden drop. |
-| 080 | Worm | Creature + Soil | Life | A soft body wriggles through the soil. |
+| 074 | Shark | Fish + Fish | Life | A sleek, cartilaginous predator follows a school of fish. |
+| 075 | Shell | Creature + Stone | Life | An animal builds a hard covering from dissolved minerals. |
+| 076 | Thunder | Lightning + Air | Sky | Air heated by lightning expands with a crash. |
+| 077 | Tide | Beach + Sea | Sky | The shoreline marks the rise and fall of the sea. |
+| 078 | Tornado | Storm + Wind | Sky | Rotating winds reach down from a storm cloud. |
+| 079 | Tree | Plant + Soil | Life | Roots anchor a growing trunk in the soil. |
+| 080 | Waterfall | River + Cliff | Matter | A river spills over a sudden drop. |
+| 081 | Worm | Creature + Soil | Life | A soft body wriggles through the soil. |
 
 ### Tier 5
 
 | ID | Element | Recipe | Category | Story |
 |---:|---|---|---|---|
-| 081 | Amphibian | Fish + Marsh | Life | Descendants of ancient finned swimmers venture onto marshy ground. |
 | 082 | Bark | Tree + Air | Life | A tough outer layer shields the trunk from drying winds. |
 | 083 | Bee | Insect + Flower | Life | A visitor collects nectar and carries pollen between blossoms. |
 | 084 | Cactus | Plant + Desert | Life | A fleshy stem stores water through dry spells. |
@@ -153,23 +155,23 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 088 | Coal | Peat + Earth | Matter | Burial and heat transform ancient peat into coal. |
 | 089 | Coral | Plankton + Creature | Life | Tiny animals catch drifting prey with rings of tentacles. |
 | 090 | Forest | Tree + Tree | Life | Neighboring trees spread a canopy over the ground. |
-| 091 | Fruit | Flower + Tree | Life | A pollinated blossom swells around developing seeds. |
-| 092 | Gem | Crystal + Ore | Matter | A pocket of ore reveals a fine, clear crystal. |
-| 093 | Grain | Grass + Soil | Life | A grass draws nutrients from the soil to fill its kernels. |
-| 094 | Grassland | Grass + Grass | Life | Grasses cover the open plain. |
-| 095 | Lichen | Fungus + Algae | Life | A fungus shelters algae in exchange for sugars. |
-| 096 | Limestone | Shell + Shell | Matter | Compacted shell fragments form a bed of rock. |
-| 097 | Magnet | Ore + Lightning | Matter | A lightning strike can magnetize iron-rich rock. |
-| 098 | Mammal | Creature + Fur | Life | Hair helps a nursing animal keep its young warm. |
-| 099 | Mushroom | Fungus + Soil | Life | A fungus sends a spore-bearing cap above the ground. |
-| 100 | Oyster | Shell + Sea | Life | A filter feeder closes two shells around its soft body. |
-| 101 | Reptile | Egg + Desert | Life | A protective egg lets young reptiles develop on dry land. |
-| 102 | Root | Tree + Earth | Life | A branching network grips the ground and draws up water. |
-| 103 | Salmon | Fish + Waterfall | Life | A returning swimmer leaps upstream to spawn. |
-| 104 | Sandstone | Sand + Gravel | Matter | Minerals cement a bed of sand and scattered pebbles. |
-| 105 | Sap | Tree + Water | Life | Water carries dissolved nutrients through the trunk. |
-| 106 | Seed | Flower + Wind | Life | After pollination, a new plant begins to form inside a protective coat. |
-| 107 | Shark | Fish + Fish | Life | A sleek, cartilaginous predator follows a school of fish. |
+| 091 | Frog | Amphibian + Lake | Life | A tadpole grows legs in the shallows. |
+| 092 | Fruit | Flower + Tree | Life | A pollinated blossom swells around developing seeds. |
+| 093 | Gem | Crystal + Ore | Matter | A pocket of ore reveals a fine, clear crystal. |
+| 094 | Grain | Grass + Soil | Life | A grass draws nutrients from the soil to fill its kernels. |
+| 095 | Grassland | Grass + Grass | Life | Grasses cover the open plain. |
+| 096 | Lichen | Fungus + Algae | Life | A fungus shelters algae in exchange for sugars. |
+| 097 | Limestone | Shell + Shell | Matter | Compacted shell fragments form a bed of rock. |
+| 098 | Magnet | Ore + Lightning | Matter | A lightning strike can magnetize iron-rich rock. |
+| 099 | Mammal | Amphibian + Egg | Life | From early four-legged egg layers come animals that nurse their young. |
+| 100 | Mushroom | Fungus + Soil | Life | A fungus sends a spore-bearing cap above the ground. |
+| 101 | Oyster | Shell + Sea | Life | A filter feeder closes two shells around its soft body. |
+| 102 | Reptile | Amphibian + Desert | Life | Descendants of amphibians lay sealed eggs that survive on dry land. |
+| 103 | Root | Tree + Earth | Life | A branching network grips the ground and draws up water. |
+| 104 | Salmon | Fish + Waterfall | Life | A returning swimmer leaps upstream to spawn. |
+| 105 | Sandstone | Sand + Gravel | Matter | Minerals cement a bed of sand and scattered pebbles. |
+| 106 | Sap | Tree + Water | Life | Water carries dissolved nutrients through the trunk. |
+| 107 | Seed | Flower + Wind | Life | After pollination, a new plant begins to form inside a protective coat. |
 | 108 | Sound | Thunder + Air | Sky | The rumble of thunder travels as pressure waves. |
 | 109 | Vine | Plant + Tree | Life | A climbing stem uses a trunk to reach the light. |
 | 110 | Yeast | Fungus + Microbe | Life | A single-celled fungus feeds on sugars. |
@@ -187,7 +189,7 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 117 | Cotton | Seed + Plant | Life | Soft hairs grow around the seeds inside a boll. |
 | 118 | Fiber | Bark + Grass | Life | Plant stems and inner bark yield long, tough strands. |
 | 119 | Flint | Limestone + Quartz | Matter | Silica forms hard nodules of fine quartz inside limestone. |
-| 120 | Frog | Amphibian + Lake | Life | A tadpole grows legs in the shallows. |
+| 120 | Fur | Mammal + Snow | Life | A dense coat of hair traps warmth against the cold. |
 | 121 | Goat | Mammal + Mountain | Life | Split hooves find footing on steep slopes. |
 | 122 | Honey | Bee + Flower | Life | Bees concentrate flower nectar into a sweet store of food. |
 | 123 | Horse | Mammal + Grass | Life | Broad teeth grind tough grasses as a herd grazes. |
@@ -200,7 +202,7 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 130 | Reef | Coral + Coral | Life | Generations of coral build a ridge beneath the waves. |
 | 131 | Resin | Sap + Bark | Life | A wound in the bark releases a sticky sealant. |
 | 132 | Rice | Grain + Marsh | Life | A water-loving grain thrives in flooded ground. |
-| 133 | Sheep | Mammal + Fur | Life | A thick fleece keeps a grazing mammal warm. |
+| 133 | Sheep | Mammal + Cliff | Life | A sure-footed grazer climbs rocky slopes. |
 | 134 | Silk | Caterpillar + Tree | Life | A leaf-fed caterpillar spins a cocoon of fine thread. |
 | 135 | Snake | Reptile + Grass | Life | A limbless reptile slips through the grass. |
 | 136 | Turtle | Reptile + Shell | Life | A bony shell shields a reptile’s body. |
@@ -215,70 +217,70 @@ The other 12 recipes change to make room for natural processes and human inventi
 
 | ID | Element | Recipe | Category | Story |
 |---:|---|---|---|---|
-| 141 | Basket | Fiber + Vine | Craft | Long strands weave around a frame of vines. |
-| 142 | Bead | Pearl + Flint | Craft | A flint point drills a small hole through a pearl. |
-| 143 | Blade | Flint + Stone | Craft | A sharp flake breaks away from a flint core. |
+| 141 | Basket | Primate + Vine | Craft | Nimble hands weave vines into a holder. |
+| 142 | Bead | Primate + Pearl | Craft | Curious hands pick out a pearl and pierce it to be strung. |
+| 143 | Blade | Primate + Flint | Craft | A practiced strike splits a sharp flake from flint. |
 | 144 | Bone | Mammoth + Earth | Matter | The ground preserves part of a mammoth skeleton. |
-| 145 | Chicken | Bird + Grain | Life | A grain-eating bird settles near a steady food supply. |
-| 146 | Cord | Fiber + Fiber | Craft | Twisted fibers hold together under tension. |
-| 147 | Eagle | Bird + Mountain | Life | A broad-winged hunter rides the air above the peaks. |
-| 148 | Echo | Bat + Sound | Sky | A bat listens for the return of its own call. |
-| 149 | Feather | Bird + Air | Matter | A light, branching plume catches the air. |
-| 150 | Herd | Bison + Bison | Life | Bison gather in great numbers on the plains. |
-| 151 | Hominin | Primate + Grassland | Life | Early members of the human lineage walk upright across open ground. |
-| 152 | Nest | Bird + Tree | Life | A bird weaves a cradle among the branches. |
-| 153 | Owl | Bird + Shadow | Life | A silent hunter flies through the twilight. |
-| 154 | Pack | Wolf + Wolf | Life | Wolves travel and hunt together as a family. |
-| 155 | Penguin | Bird + Iceberg | Life | A flightless seabird dives beneath the ice. |
-| 156 | Pigment | Chalk + Charcoal | Matter | Ground chalk and charcoal give a painter shades from white to black. |
-| 157 | Tool | Primate + Stone | Craft | A primate picks up a stone to crack a shell. |
-| 158 | Torch | Resin + Fire | Craft | Sticky resin keeps a portable flame burning. |
-| 159 | Tracks | Wolf + Mud | Matter | A passing wolf leaves paw marks in soft mud. |
-| 160 | Wool | Sheep + Fur | Matter | A sheep’s curly coat yields warm strands. |
+| 145 | Cord | Primate + Fiber | Craft | Fingers twist loose strands into a length that holds under tension. |
+| 146 | Eagle | Bird + Mountain | Life | A broad-winged hunter rides the air above the peaks. |
+| 147 | Echo | Bat + Sound | Sky | A bat listens for the return of its own call. |
+| 148 | Feather | Bird + Air | Matter | A light, branching plume catches the air. |
+| 149 | Herd | Bison + Bison | Life | Bison gather in great numbers on the plains. |
+| 150 | Hominin | Primate + Grassland | Life | Early members of the human lineage walk upright across open ground. |
+| 151 | Nest | Bird + Tree | Life | A bird weaves a cradle among the branches. |
+| 152 | Owl | Bird + Shadow | Life | A silent hunter flies through the twilight. |
+| 153 | Pack | Wolf + Wolf | Life | Wolves travel and hunt together as a family. |
+| 154 | Penguin | Bird + Iceberg | Life | A flightless seabird dives beneath the ice. |
+| 155 | Pigment | Primate + Charcoal | Matter | A charred stick leaves a dark mark in a primate’s hand. |
+| 156 | Tool | Primate + Stone | Craft | A primate picks up a stone to crack a shell. |
+| 157 | Tracks | Wolf + Mud | Matter | A passing wolf leaves paw marks in soft mud. |
+| 158 | Wool | Sheep + Fur | Matter | A sheep’s curly coat yields warm strands. |
 
 ### Tier 8
 
 | ID | Element | Recipe | Category | Story |
 |---:|---|---|---|---|
-| 161 | Arrow | Blade + Feather | Craft | Feathers steady a shaft with a sharp stone tip. |
-| 162 | Axe | Tool + Flint | Craft | A broad flint edge takes the force of a chopping stroke. |
-| 163 | Blanket | Wool + Wool | Craft | Matted wool traps warm air around a sleeper. |
-| 164 | Bow | Cord + Tree | Craft | A taut string bends a flexible branch. |
-| 165 | Campfire | Hominin + Fire | Craft | A tended fire lights the camp after sunset. |
-| 166 | Candle | Torch + Wax | Craft | A wick draws melted wax into the flame. |
-| 167 | Cave Painting | Pigment + Cave | Craft | A painted animal takes shape on a cave wall. |
-| 168 | Cloth | Cord + Cotton | Craft | Crossing cotton threads form a flexible sheet. |
-| 169 | Dye | Pigment + Berry | Craft | Crushed fruit releases a color that soaks into fibers. |
-| 170 | Fish Trap | Basket + River | Craft | A woven funnel holds fish moving downstream. |
-| 171 | Fishing Line | Cord + Silk | Craft | Fine silk strands form a strong line for fishing. |
-| 172 | Flute | Bone + Air | Craft | Breath across a hollow bone produces a clear note. |
-| 173 | Grinding Stone | Tool + Wheat | Craft | A flat stone wears smooth from rubbing grain. |
-| 174 | Hammer | Tool + Boulder | Craft | A heavy stone delivers a controlled blow. |
-| 175 | Handprint | Hominin + Pigment | Craft | A stained palm leaves its outline on stone. |
-| 176 | Harpoon | Bone + Cord | Craft | A line keeps a barbed bone point attached to its thrower. |
-| 177 | Hide | Bison + Blade | Matter | A sharp edge separates the animal’s skin. |
-| 178 | Hook | Bone + Tool | Craft | A curved piece of bone catches a fish by the mouth. |
-| 179 | Human | Hominin + Tool | Life | Among toolmaking hominins, our species passes skills from generation to generation. |
-| 180 | Hunter | Hominin + Tracks | Life | A tracker follows footprints toward prey. |
-| 181 | Ivory | Bone + Mammoth | Matter | A tusk among mammoth bones offers smooth, dense dentin. |
-| 182 | Knife | Blade + Resin | Craft | Resin holds a cutting edge in its grip. |
-| 183 | Lamp | Torch + Shell | Craft | A shell holds fuel for a flickering wick. |
-| 184 | Meat | Boar + Blade | Matter | A blade divides the catch into portions. |
-| 185 | Mortar and Pestle | Tool + Stone | Craft | A rounded stone crushes material in a hollow base. |
-| 186 | Necklace | Bead + Cord | Craft | A string of beads hangs around the neck. |
-| 187 | Needle | Bone + Flint | Craft | A fine flint point opens an eye in a sliver of bone. |
-| 188 | Net | Cord + Fish | Craft | Knotted mesh lets water through while holding fish. |
-| 189 | Ochre | Pigment + Ore | Matter | Iron minerals give ground earth a deep red color. |
-| 190 | Raft | Cord + Forest | Craft | Lashed logs float together on the water. |
-| 191 | Rattle | Basket + Gravel | Craft | Small stones shake inside a woven case. |
-| 192 | Rope | Cord + Cord | Craft | Several cords twist into a stronger line. |
-| 193 | Sandals | Cord + Bark | Craft | Strips of bark tie a sole under each foot. |
-| 194 | Scraper | Tool + Obsidian | Craft | A chipped edge cleans the inside of a hide. |
-| 195 | Shelter | Hominin + Cave | Craft | A rocky hollow keeps wind and rain away. |
-| 196 | Sleep | Nest + Shadow | Life | At dusk a bird settles into its nest to rest. |
-| 197 | Snare | Cord + Rabbit | Craft | A loop tightens along a rabbit trail. |
-| 198 | Spear | Blade + Tree | Craft | A sharp point tips a straight branch. |
-| 199 | Tent | Hominin + Fur | Craft | Animal skins stretch over a portable frame. |
+| 159 | Arrow | Blade + Feather | Craft | Feathers steady a shaft with a sharp stone tip. |
+| 160 | Axe | Tool + Flint | Craft | A broad flint edge takes the force of a chopping stroke. |
+| 161 | Blanket | Wool + Hominin | Craft | People mat loose wool into a warm cover. |
+| 162 | Bow | Cord + Tree | Craft | A taut string bends a flexible branch. |
+| 163 | Campfire | Hominin + Fire | Craft | A tended fire lights the camp after sunset. |
+| 164 | Cave Painting | Pigment + Cave | Craft | A painted animal takes shape on a cave wall. |
+| 165 | Cloth | Cord + Cotton | Craft | Crossing cotton threads form a flexible sheet. |
+| 166 | Dog | Hominin + Wolf | Life | Wolves that linger by hunters’ camps slowly become companions. |
+| 167 | Dye | Pigment + Berry | Craft | Crushed fruit releases a color that soaks into fibers. |
+| 168 | Fish Trap | Basket + River | Craft | A woven funnel holds fish moving downstream. |
+| 169 | Fishing Line | Cord + Hominin | Craft | A patient fisher lets a thin cord trail in the water. |
+| 170 | Flute | Hominin + Bone | Craft | Breath across a hollow bone produces a clear note. |
+| 171 | Grinding Stone | Tool + Wheat | Craft | A flat stone wears smooth from rubbing grain. |
+| 172 | Hammer | Tool + Boulder | Craft | A heavy stone delivers a controlled blow. |
+| 173 | Handprint | Hominin + Pigment | Craft | A stained palm leaves its outline on stone. |
+| 174 | Harpoon | Bone + Cord | Craft | A line keeps a barbed bone point attached to its thrower. |
+| 175 | Hide | Bison + Blade | Matter | A sharp edge separates the animal’s skin. |
+| 176 | Hook | Bone + Tool | Craft | A curved piece of bone catches a fish by the mouth. |
+| 177 | Human | Hominin + Tool | Life | Among toolmaking hominins, our species passes skills from generation to generation. |
+| 178 | Hunter | Hominin + Tracks | Life | A tracker follows footprints toward prey. |
+| 179 | Ivory | Bone + Mammoth | Matter | A tusk among mammoth bones offers smooth, dense dentin. |
+| 180 | Knife | Blade + Resin | Craft | Resin holds a cutting edge in its grip. |
+| 181 | Lamp | Hominin + Shell | Craft | A hollow shell filled with fat gives early people a steady light. |
+| 182 | Meat | Boar + Blade | Matter | A blade divides the catch into portions. |
+| 183 | Mortar and Pestle | Tool + Stone | Craft | A rounded stone crushes material in a hollow base. |
+| 184 | Necklace | Bead + Cord | Craft | A string of beads hangs around the neck. |
+| 185 | Needle | Bone + Blade | Craft | A fine edge shapes a sliver of bone and opens an eye in it. |
+| 186 | Net | Cord + Fish | Craft | Knotted mesh lets water through while holding fish. |
+| 187 | Ochre | Pigment + Ore | Matter | Iron minerals give ground earth a deep red color. |
+| 188 | Pottery | Hominin + Clay | Craft | Early people fire shaped clay into a vessel. |
+| 189 | Raft | Cord + Forest | Craft | Lashed logs float together on the water. |
+| 190 | Rattle | Basket + Gravel | Craft | Small stones shake inside a woven case. |
+| 191 | Rope | Cord + Cord | Craft | Several cords twist into a stronger line. |
+| 192 | Sandals | Cord + Bark | Craft | Strips of bark tie a sole under each foot. |
+| 193 | Scraper | Tool + Obsidian | Craft | A chipped edge cleans the inside of a hide. |
+| 194 | Shelter | Hominin + Cave | Craft | A rocky hollow keeps wind and rain away. |
+| 195 | Sleep | Nest + Shadow | Life | At dusk a bird settles into its nest to rest. |
+| 196 | Snare | Cord + Rabbit | Craft | A loop tightens along a rabbit trail. |
+| 197 | Spear | Blade + Tree | Craft | A sharp point tips a straight branch. |
+| 198 | Tent | Hominin + Fur | Craft | Animal skins stretch over a portable frame. |
+| 199 | Torch | Hominin + Resin | Craft | Early people carry a flame on a branch soaked in sticky resin. |
 | 200 | Wood | Tree + Tool | Craft | A cutting edge frees a piece of timber. |
 
 ## IV. Civilization
@@ -291,27 +293,27 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 202 | Beer | Grain + Yeast + Human | Craft | Yeast ferments the sugars of malted grain. |
 | 203 | Bellows | Hide + Air | Craft | A flexible skin bag drives a stream of air. |
 | 204 | Brick | Clay + Campfire + Sand | Craft | A sandy clay block hardens in the heat. |
-| 205 | Dog | Human + Wolf | Life | Generations of wolves living alongside people give rise to dogs. |
-| 206 | Door | Wood + Shelter | Craft | A movable wooden panel closes the entrance. |
-| 207 | Drum | Hide + Wood | Craft | A stretched skin vibrates over a hollow frame. |
-| 208 | Dugout Canoe | Axe + Tree | Craft | A hollowed trunk carries a paddler across water. |
-| 209 | Farm | Human + Wheat | Craft | People sow wheat where they can return to harvest it. |
-| 210 | Fishing Rod | Wood + Fishing Line + Hook | Craft | A long pole carries a baited line beyond arm’s reach. |
-| 211 | Flour | Grinding Stone + Wheat | Matter | Grinding breaks wheat kernels into fine powder. |
-| 212 | Furnace | Clay + Charcoal + Human | Craft | People build clay walls to concentrate the heat of burning charcoal. |
-| 213 | Garment | Needle + Cloth + Dye | Craft | Stitches join pieces of colored fabric into clothing. |
-| 214 | Ink | Charcoal + Water + Mortar and Pestle | Matter | A ground black pigment flows from a writing tip. |
-| 215 | Irrigation | Human + River + Soil | Craft | People divert river water onto dry ground. |
-| 216 | Leather | Hide + Bark + Water | Matter | Tannins from soaked bark help preserve a hide. |
-| 217 | Livestock | Human + Herd | Life | People begin to manage herds for food and materials. |
-| 218 | Loom | Wood + Cord + Wool | Craft | A wooden frame holds threads taut for weaving wool. |
-| 219 | Map | Hide + Ochre + River | Craft | A painted line on a hide records the bends of a river. |
-| 220 | Market | Human + Basket + Grain | Craft | Growers gather to exchange baskets of grain. |
-| 221 | Milk | Human + Goat | Life | People collect the nourishing liquid a goat makes for its young. |
-| 222 | Music | Flute + Rattle | Craft | A melody follows the beat of a rattle. |
-| 223 | Orchard | Human + Fruit + Tree | Craft | Growers tend rows of fruit trees. |
-| 224 | Plow | Wood + Tool + Soil | Craft | A wooden point cuts a furrow for planting. |
-| 225 | Pottery | Clay + Campfire | Craft | Fire hardens a shaped vessel of clay. |
+| 205 | Candle | Cord + Wax + Human | Craft | A cord wick draws melted wax into the flame. |
+| 206 | Chicken | Human + Bird + Grain | Life | People raise grain-eating jungle birds close to home. |
+| 207 | Door | Wood + Shelter | Craft | A movable wooden panel closes the entrance. |
+| 208 | Drum | Hide + Wood | Craft | A stretched skin vibrates over a hollow frame. |
+| 209 | Dugout Canoe | Axe + Tree | Craft | A hollowed trunk carries a paddler across water. |
+| 210 | Farm | Human + Wheat | Craft | People sow wheat where they can return to harvest it. |
+| 211 | Fishing Rod | Wood + Fishing Line + Hook | Craft | A long pole carries a baited line beyond arm’s reach. |
+| 212 | Flour | Grinding Stone + Wheat | Matter | Grinding breaks wheat kernels into fine powder. |
+| 213 | Furnace | Clay + Charcoal + Human | Craft | People build clay walls to concentrate the heat of burning charcoal. |
+| 214 | Garment | Needle + Cloth + Dye | Craft | Stitches join pieces of colored fabric into clothing. |
+| 215 | Ink | Charcoal + Water + Mortar and Pestle | Matter | A ground black pigment flows from a writing tip. |
+| 216 | Irrigation | Human + River + Soil | Craft | People divert river water onto dry ground. |
+| 217 | Leather | Hide + Bark + Water | Matter | Tannins from soaked bark help preserve a hide. |
+| 218 | Livestock | Human + Herd | Life | People begin to manage herds for food and materials. |
+| 219 | Loom | Wood + Cord + Wool | Craft | A wooden frame holds threads taut for weaving wool. |
+| 220 | Map | Hide + Ochre + River | Craft | A painted line on a hide records the bends of a river. |
+| 221 | Market | Human + Basket + Grain | Craft | Growers gather to exchange baskets of grain. |
+| 222 | Milk | Human + Goat | Life | People collect the nourishing liquid a goat makes for its young. |
+| 223 | Music | Flute + Rattle | Craft | A melody follows the beat of a rattle. |
+| 224 | Orchard | Human + Fruit + Tree | Craft | Growers tend rows of fruit trees. |
+| 225 | Plow | Wood + Tool + Soil | Craft | A wooden point cuts a furrow for planting. |
 | 226 | Rider | Human + Horse | Life | A person learns to balance on a moving horse. |
 | 227 | Road | Human + Gravel | Craft | People lay gravel along a well-traveled route. |
 | 228 | Sail | Cloth + Wind | Craft | A spread of cloth catches the wind. |
@@ -345,7 +347,7 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 251 | Mill | Wheel + Grinding Stone | Craft | A turning wheel drives a stone that grinds grain. |
 | 252 | Oven | Brick + Fire | Craft | Brick walls hold heat around a cooking chamber. |
 | 253 | Paddy | Rice + Irrigation + Delta | Craft | Channels flood a level plot for growing rice. |
-| 254 | Paper | Fiber + Water + Pottery | Matter | Pulp suspended in a pot of water dries into a sheet. |
+| 254 | Paper | Fiber + Water + Village | Matter | Villagers lift a film of soaked pulp and leave it to dry. |
 | 255 | Saddle | Leather + Horse | Craft | A shaped leather seat steadies a rider. |
 | 256 | Sailboat | Sail + Raft | Craft | A cloth sail drives a floating platform across water. |
 | 257 | School | Writing + Village | Craft | Villagers gather to teach the next generation to read. |
@@ -389,7 +391,7 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 290 | Mortar | Lime + Sand + Water | Matter | A lime paste binds grains of sand between blocks. |
 | 291 | Plaster | Lime + Water | Matter | Wet lime paste hardens as it takes up carbon dioxide. |
 | 292 | Printing | Writing + Paper + Wood | Craft | Carved wooden signs leave repeated impressions on paper. |
-| 293 | Pyramid | Sandstone + Sled + Desert | Craft | Workers haul stone blocks on sleds to build narrowing terraces. |
+| 293 | Pyramid | Sandstone + Desert + Law | Craft | A ruler’s decree sets crews to stacking stone terraces in the desert. |
 | 294 | Ship | Sailboat + Wood + Rope | Craft | A larger timber hull and rigging carry cargo under sail. |
 | 295 | Sundial | Calendar + Stone + Shadow | Craft | A moving shadow marks the hour on stone. |
 | 296 | Temple | Marble + Arch | Craft | A marble arch frames the entrance to a sacred hall. |
@@ -529,9 +531,9 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 411 | Computer | Vacuum Tube + Calculator + Circuit | Craft | Electronic switches carry out a sequence of calculations. |
 | 412 | Container Ship | Ocean Liner + Steel + Trade | Craft | A steel hull carries stacks of standard freight boxes. |
 | 413 | Crane | Steel + Motor + Chain | Craft | A powered hoist lifts a load from a steel frame. |
-| 414 | Diesel Train | Locomotive + Combustion Engine | Craft | A diesel engine takes over the work of pulling a train. |
-| 415 | Display | Vacuum Tube + Light | Craft | An electron beam makes selected points on a screen glow. |
-| 416 | DNA | Cell + Microscope | Life | Inside a cell, a long molecule carries inherited instructions. |
+| 414 | DNA | Cell + Microscope | Life | Inside a cell, a long molecule carries inherited instructions. |
+| 415 | Diesel Train | Locomotive + Combustion Engine | Craft | A diesel engine takes over the work of pulling a train. |
+| 416 | Display | Vacuum Tube + Light | Craft | An electron beam makes selected points on a screen glow. |
 | 417 | Echo Sounder | Submarine + Echo + Microphone | Craft | A returning pulse tells a vessel how far away the seabed lies. |
 | 418 | Eclipse | Moon + Sunlight + Shadow | Sky | The moon casts its shadow across the sunlit ground. |
 | 419 | Electric Train | Railway + Motor | Craft | Electric motors drive wheels along a track. |
@@ -553,65 +555,65 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 435 | Pasteurization | Milk + Heat + Bacteria | Craft | A brief heat treatment reduces harmful microbes in milk. |
 | 436 | Power Grid | Generator + Wire + Switch + City | Craft | Connected generators supply neighborhoods through a network of lines. |
 | 437 | Radar | Radio + Echo | Craft | Bouncing radio signals reveal distant objects. |
-| 438 | Semiconductor | Silicon + Electricity | Matter | The conductivity of silicon changes with its conditions. |
-| 439 | Solar Cell | Silicon + Sunlight + Circuit | Craft | Sunlight frees charge carriers in a silicon layer. |
-| 440 | Solar System | Star + Planet + Planet | Sky | Several worlds follow orbits around the same star. |
-| 441 | Subway | Railway + Tunnel + Motor + City | Craft | Electric trains carry commuters beneath the streets. |
-| 442 | Surgical Theater | Hospital + Anesthetic + Light Bulb | Craft | A brightly lit room gives a medical team space to operate. |
-| 443 | Syringe | Vaccine + Needle + Glass | Craft | A sliding plunger delivers a measured dose through a hollow needle. |
-| 444 | Tape Recorder | Microphone + Magnet + Motor | Craft | A moving magnetic strip stores the sound of a voice. |
-| 445 | Television | Radio + Vacuum Tube + Photograph | Craft | A beam inside a tube paints moving pictures from a signal. |
-| 446 | Transistor | Silicon + Switch | Craft | A small signal controls a larger current in silicon. |
-| 447 | Ultraviolet | Spectrum + Sunlight | Sky | Sunlight extends beyond the violet edge of the visible band. |
-| 448 | Washing Machine | Motor + Water + Cloth | Craft | A motor tumbles wet clothes in a drum. |
-| 449 | Wind Turbine | Windmill + Generator + Aluminum | Craft | Long blades turn a generator in the wind. |
-| 450 | X-Ray | Vacuum Tube + Electricity + Photograph | Sky | Radiation from a tube casts a picture of bones through soft tissue. |
+| 438 | Rocket | Fuel + Aluminum + Combustion Engine | Craft | Burning fuel rushes out of a light metal engine and lifts it skyward. |
+| 439 | Semiconductor | Silicon + Electricity | Matter | The conductivity of silicon changes with its conditions. |
+| 440 | Solar Cell | Silicon + Sunlight + Circuit | Craft | Sunlight frees charge carriers in a silicon layer. |
+| 441 | Solar System | Star + Planet + Planet | Sky | Several worlds follow orbits around the same star. |
+| 442 | Subway | Railway + Tunnel + Motor + City | Craft | Electric trains carry commuters beneath the streets. |
+| 443 | Surgical Theater | Hospital + Anesthetic + Light Bulb | Craft | A brightly lit room gives a medical team space to operate. |
+| 444 | Syringe | Vaccine + Needle + Glass | Craft | A sliding plunger delivers a measured dose through a hollow needle. |
+| 445 | Tape Recorder | Microphone + Magnet + Motor | Craft | A moving magnetic strip stores the sound of a voice. |
+| 446 | Television | Radio + Vacuum Tube + Photograph | Craft | A beam inside a tube paints moving pictures from a signal. |
+| 447 | Transistor | Silicon + Switch | Craft | A small signal controls a larger current in silicon. |
+| 448 | Ultraviolet | Spectrum + Sunlight | Sky | Sunlight extends beyond the violet edge of the visible band. |
+| 449 | Washing Machine | Motor + Water + Cloth | Craft | A motor tumbles wet clothes in a drum. |
+| 450 | Wind Turbine | Windmill + Generator + Aluminum | Craft | Long blades turn a generator in the wind. |
+| 451 | X-Ray | Vacuum Tube + Electricity + Photograph | Sky | Radiation from a tube casts a picture of bones through soft tissue. |
 
 ### Tier 15
 
 | ID | Element | Recipe | Category | Story |
 |---:|---|---|---|---|
-| 451 | 3D Printer | Computer + Plastic + Motor + Heat | Craft | A moving nozzle lays down softened plastic one layer at a time. |
-| 452 | Aircraft Carrier | Airplane + Ship + Steel | Craft | A broad steel deck serves as a runway at sea. |
-| 453 | Artificial Intelligence | Computer + Computer + Library | Craft | A machine learns patterns from a collection of examples. |
-| 454 | Black Hole | Galaxy + Gravity | Sky | At the heart of a galaxy, gravity can trap even light. |
-| 455 | Bullet Train | Electric Train + Rail + Wind | Craft | A streamlined nose reduces air resistance at high speed. |
-| 456 | CT Scanner | Computer + Hospital + X-Ray | Craft | A computer combines X-ray views into slices through the body. |
-| 457 | Digital Camera | Camera + Computer + Silicon | Craft | A silicon sensor records a scene as numbers. |
-| 458 | Drone | Helicopter + Computer + Radio + Camera | Craft | An onboard computer steadies a flying camera. |
-| 459 | Electric Car | Car + Battery + Motor | Craft | Stored electricity turns a vehicle’s wheels. |
-| 460 | Email | Post Office + Computer + Telegraph | Craft | A message travels electronically to a digital mailbox. |
-| 461 | Exoplanet | Planet + Telescope + Solar System | Sky | A telescope detects a planet orbiting another sun. |
-| 462 | Fusion Experiment | Nuclear Energy + Hydrogen + Electromagnet | Craft | Powerful magnets confine hot hydrogen plasma as nuclei fuse. |
-| 463 | Gene Editing | DNA + Bacteria + Computer | Craft | A defense system found in bacteria inspires precise changes to DNA. |
-| 464 | Genome | DNA + Computer | Life | A computer assembles the sequence of an organism’s genetic material. |
-| 465 | Insulin Pump | Computer + Pump + Syringe | Craft | A small controller meters insulin throughout the day. |
-| 466 | Integrated Circuit | Transistor + Transistor + Silicon | Craft | Many electronic switches share a single piece of silicon. |
-| 467 | Internet | Computer + Computer + Telephone | Craft | Connected networks exchange packets of data across the world. |
-| 468 | Jetliner | Airplane + Jet Engine + Airport | Craft | Jet engines carry a cabin full of travelers between runways. |
-| 469 | Laptop | Computer + Keyboard + Display + Battery | Craft | A hinged screen folds down over a portable keyboard. |
-| 470 | Laser | Mirror + Crystal + Flash Lamp | Craft | A flash excites a crystal between mirrors to produce a narrow beam. |
-| 471 | LED | Semiconductor + Light | Craft | A current passing through a semiconductor junction releases light. |
-| 472 | Maglev | Electric Train + Electromagnet | Craft | Magnetic forces lift a train clear of its guideway. |
-| 473 | Microwave Oven | Radar + Oven | Craft | A source developed for radar heats food with radio waves. |
-| 474 | MRI Scanner | Computer + Hospital + Electromagnet + Radio | Craft | Radio signals in a strong magnetic field reveal internal structures. |
-| 475 | Music Player | Computer + Phonograph + Loudspeaker | Craft | A computer turns stored recordings into sound. |
-| 476 | Navigation System | Car + Map + Computer | Craft | A computer finds a route across a digital road map. |
-| 477 | Nuclear Power Plant | Nuclear Energy + Steam Engine + Generator | Craft | Heat from splitting atoms raises steam to turn a generator. |
-| 478 | Offshore Wind Farm | Wind Turbine + Sea + Power Grid | Craft | Turbines anchored at sea feed power ashore. |
-| 479 | Optical Fiber | Glass + Infrared | Craft | A glass strand guides pulses of infrared light. |
-| 480 | Radio Telescope | Radio + Telescope + Galaxy | Craft | An antenna gathers faint signals from distant galaxies. |
-| 481 | Robotic Arm | Factory Robot + Computer | Craft | A programmable joint guides a mechanical hand. |
-| 482 | Rocket | Liquid Oxygen + Hydrogen + Aluminum | Craft | A light metal hull carries propellants that drive exhaust backward. |
-| 483 | Satellite | Solar Cell + Radio + Camera + Planet | Craft | An orbiting camera sends images home by radio. |
+| 452 | 3D Printer | Computer + Plastic + Motor + Heat | Craft | A moving nozzle lays down softened plastic one layer at a time. |
+| 453 | Aircraft Carrier | Airplane + Ship + Steel | Craft | A broad steel deck serves as a runway at sea. |
+| 454 | Artificial Intelligence | Computer + Computer + Library | Craft | A machine learns patterns from a collection of examples. |
+| 455 | Black Hole | Galaxy + Gravity | Sky | At the heart of a galaxy, gravity can trap even light. |
+| 456 | Bullet Train | Electric Train + Rail + Wind | Craft | A streamlined nose reduces air resistance at high speed. |
+| 457 | CT Scanner | Computer + Hospital + X-Ray | Craft | A computer combines X-ray views into slices through the body. |
+| 458 | Digital Camera | Camera + Computer + Silicon | Craft | A silicon sensor records a scene as numbers. |
+| 459 | Drone | Helicopter + Computer + Radio + Camera | Craft | An onboard computer steadies a flying camera. |
+| 460 | Electric Car | Car + Battery + Motor | Craft | Stored electricity turns a vehicle’s wheels. |
+| 461 | Email | Post Office + Computer + Telegraph | Craft | A message travels electronically to a digital mailbox. |
+| 462 | Exoplanet | Planet + Telescope + Solar System | Sky | A telescope detects a planet orbiting another sun. |
+| 463 | Fusion Experiment | Nuclear Energy + Hydrogen + Electromagnet | Craft | Powerful magnets confine hot hydrogen plasma as nuclei fuse. |
+| 464 | Gene Editing | DNA + Bacteria + Computer | Craft | A defense system found in bacteria inspires precise changes to DNA. |
+| 465 | Genome | DNA + Computer | Life | A computer assembles the sequence of an organism’s genetic material. |
+| 466 | Insulin Pump | Computer + Pump + Syringe | Craft | A small controller meters insulin throughout the day. |
+| 467 | Integrated Circuit | Transistor + Transistor + Silicon | Craft | Many electronic switches share a single piece of silicon. |
+| 468 | Internet | Computer + Computer + Telephone | Craft | Connected networks exchange packets of data across the world. |
+| 469 | Jetliner | Airplane + Jet Engine + Airport | Craft | Jet engines carry a cabin full of travelers between runways. |
+| 470 | LED | Semiconductor + Light | Craft | A current passing through a semiconductor junction releases light. |
+| 471 | Laptop | Computer + Keyboard + Display + Battery | Craft | A hinged screen folds down over a portable keyboard. |
+| 472 | Laser | Mirror + Crystal + Flash Lamp | Craft | A flash excites a crystal between mirrors to produce a narrow beam. |
+| 473 | MRI Scanner | Computer + Hospital + Electromagnet + Radio | Craft | Radio signals in a strong magnetic field reveal internal structures. |
+| 474 | Maglev | Electric Train + Electromagnet | Craft | Magnetic forces lift a train clear of its guideway. |
+| 475 | Microwave Oven | Radar + Oven | Craft | A source developed for radar heats food with radio waves. |
+| 476 | Music Player | Computer + Phonograph + Loudspeaker | Craft | A computer turns stored recordings into sound. |
+| 477 | Navigation System | Car + Map + Computer | Craft | A computer finds a route across a digital road map. |
+| 478 | Nuclear Power Plant | Nuclear Energy + Steam Engine + Generator | Craft | Heat from splitting atoms raises steam to turn a generator. |
+| 479 | Offshore Wind Farm | Wind Turbine + Sea + Power Grid | Craft | Turbines anchored at sea feed power ashore. |
+| 480 | Optical Fiber | Glass + Infrared | Craft | A glass strand guides pulses of infrared light. |
+| 481 | Radio Telescope | Radio + Telescope + Galaxy | Craft | An antenna gathers faint signals from distant galaxies. |
+| 482 | Robotic Arm | Factory Robot + Computer | Craft | A programmable joint guides a mechanical hand. |
+| 483 | Satellite | Rocket + Solar Cell + Radio + Camera | Craft | A rocket places a camera in orbit, and it sends pictures home. |
 | 484 | Self-Driving Car | Car + Radar + Computer + Camera | Craft | Software uses sensor readings to steer a vehicle. |
 | 485 | Smart Watch | Watch + Computer + Display | Craft | A wrist display shows messages alongside the time. |
 | 486 | Smartphone | Computer + Telephone + Display + Battery | Craft | A pocket computer makes calls through a wireless network. |
 | 487 | Solar Farm | Solar Cell + Field + Power Grid | Craft | Rows of panels send solar electricity into the grid. |
 | 488 | Sonar Map | Echo Sounder + Computer + Sea | Craft | Thousands of depth measurements reveal the shape of the seafloor. |
-| 489 | Space Station | Solar Cell + Air Conditioner + Aluminum + Planet | Craft | An orbiting habitat uses sunlight to power its life support. |
+| 489 | Space Station | Rocket + Solar Cell + Air Conditioner + Aluminum | Craft | Rockets carry up the parts of a home in orbit. |
 | 490 | Space Suit | Air Conditioner + Oxygen + Garment + Glass | Craft | A sealed garment supplies breathable gas and carries away heat. |
-| 491 | Space Telescope | Galaxy + Telescope + Camera | Craft | Above the atmosphere a camera records distant galaxies in sharp detail. |
+| 491 | Space Telescope | Rocket + Telescope + Camera + Galaxy | Craft | Launched above the air, a telescope records galaxies in sharp detail. |
 | 492 | Traffic Light | Car + Streetlight + Switch | Craft | Colored signals take turns giving traffic the right of way. |
 | 493 | Underwater Camera | Camera + Submarine + Reef | Craft | A sealed housing lets a photographer follow fish through a reef. |
 | 494 | Vertical Farm | Greenhouse + Skyscraper + Light Bulb | Craft | Crops grow in lit rows stacked high above one another. |
@@ -620,7 +622,7 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 497 | Virtual Reality | Display + Spectacles + Computer | Craft | A headset draws a different view for each eye. |
 | 498 | Weather Forecast | Computer + Storm + Thermometer | Craft | A computer projects how a changing mass of air will move. |
 | 499 | Weather Radar | Radar + Cloud + Rain | Craft | Reflections from falling drops reveal a moving storm. |
-| 500 | Weather Satellite | Camera + Hurricane + Radio + Planet | Craft | An orbiting camera follows the spiral of a hurricane. |
+| 500 | Weather Satellite | Rocket + Camera + Radio + Hurricane | Craft | A camera launched into orbit follows the spiral of a hurricane. |
 
 ## VII. Future
 
@@ -631,13 +633,13 @@ The other 12 recipes change to make room for natural processes and human inventi
 | 501 | Antimatter Fuel | Fusion Experiment + Energy + Magnet | Matter | A fusion laboratory diverts power to store antimatter in a magnetic trap. |
 | 502 | Arcology | Vertical Farm + Skyscraper + Solar Farm | Craft | One tower grows food and gathers power for an entire city. |
 | 503 | Climate Model | Artificial Intelligence + Weather Satellite + Weather Forecast | Craft | A simulation follows each storm’s effect on the next century. |
-| 504 | Colony | Rocket + Planet | Craft | The first arrivals on another planet decide to stay. |
+| 504 | Colony | Rocket + Planet + Space Station | Craft | Crews set out from orbit, land on another planet and decide to stay. |
 | 505 | Deep Space Signal | Radio Telescope + Exoplanet + Music | Sky | A radio dish catches a repeating melody from another world. |
 | 506 | Flying Car | Electric Car + Drone | Craft | A road vehicle unfolds rotors and lifts above the traffic. |
 | 507 | Fusion Reactor | Fusion Experiment + Power Grid | Craft | A steady fusion reaction starts supplying the power grid. |
 | 508 | Hologram | Laser + Display + Digital Camera | Craft | A person made of light steps out of the screen. |
 | 509 | Lunar Base | Rocket + Moon + Space Station | Craft | A permanent outpost rises beside a lunar crater. |
-| 510 | Moon Dust | Rocket + Moon + Dust | Matter | A landing rocket kicks up a veil of powder on the moon. |
+| 510 | Moon Dust | Space Station + Moon + Dust | Matter | A crew leaves orbit for the moon, and a boot presses into fine powder. |
 | 511 | Neural Interface | Computer + Artificial Intelligence + MRI Scanner | Craft | A computer learns to turn imagined movements into commands. |
 | 512 | Orbital Shipyard | Space Station + Dry Dock + Robotic Arm | Craft | Mechanical arms fit ship sections together in orbit. |
 | 513 | Programmable Matter | 3D Printer + Integrated Circuit + Artificial Intelligence | Matter | Printed grains rearrange themselves into a shape chosen by software. |
