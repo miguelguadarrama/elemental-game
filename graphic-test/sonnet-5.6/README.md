@@ -6,7 +6,7 @@ It combines the two earlier tests:
 
 | From `opus-5.6` | From `astra-6.3` | New here |
 |---|---|---|
-| Pixel engine and most element art | Index layout, glow cards, detail view | Tiers 0 to 2 complete (28 elements in all) |
+| Pixel engine and most element art | Index layout, glow cards, detail view | Tiers 0 to 3 complete (all 50 of Era I), plus Ash from Tier 4 |
 | Frame-by-frame animation | Brighter colour (a boost in `engine.js`) | Dust, Clay, Hot Spring, Lake and Volcano redrawn |
 | Silhouette view | Landscape header idea | Animated cave scene |
 | | | Recipes and stories read from `ELEMENT_RECIPES.md` |
@@ -17,9 +17,10 @@ It combines the two earlier tests:
 | File | Holds |
 |---|---|
 | `engine.js` | Pixel grid, noise, lighting, outlines |
-| `lib.js` | Shared shapes: balls, clouds, rock masses, halos, particles, pines, smooth 3D solids |
+| `lib.js` | Shared shapes: balls, clouds, rock masses, halos, particles, pines, leaves, crystals, bending tubes, smooth 3D solids, see-through openings |
 | `elements.js` | The 20 elements adapted from `opus-5.6` |
-| `elements-more.js` | Eight elements assembled from `lib.js` |
+| `elements-more.js` | Eight Tier 2 elements assembled from `lib.js` |
+| `elements-tier3.js` | Tier 3, assembled from `lib.js` (Soil is in `elements.js`) |
 | `scene.js` | The cave backdrop |
 | `app.js` | Index page |
 | `catalog.js` | Generated. Run `python3 build.py` after changing recipes |

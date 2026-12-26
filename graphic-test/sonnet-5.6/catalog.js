@@ -301,6 +301,186 @@ window.CATALOG = [
   ]
  },
  {
+  "id": "algae",
+  "number": 27,
+  "name": "Algae",
+  "tier": 3,
+  "category": "Life",
+  "story": "Photosynthetic organisms drift through the sunlit sea.",
+  "recipe": [
+   "life",
+   "sea"
+  ]
+ },
+ {
+  "id": "beach",
+  "number": 28,
+  "name": "Beach",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Waves pile loose sediment along the island shore.",
+  "recipe": [
+   "wave",
+   "island"
+  ]
+ },
+ {
+  "id": "boulder",
+  "number": 29,
+  "name": "Boulder",
+  "tier": 3,
+  "category": "Matter",
+  "story": "A fracture splits a great block from a rock face.",
+  "recipe": [
+   "stone",
+   "stone"
+  ]
+ },
+ {
+  "id": "cave",
+  "number": 30,
+  "name": "Cave",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Seeping water slowly dissolves a passage through rock.",
+  "recipe": [
+   "stone",
+   "water"
+  ]
+ },
+ {
+  "id": "cliff",
+  "number": 31,
+  "name": "Cliff",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Surf undercuts the foot of a mountain.",
+  "recipe": [
+   "mountain",
+   "wave"
+  ]
+ },
+ {
+  "id": "creature",
+  "number": 32,
+  "name": "Creature",
+  "tier": 3,
+  "category": "Life",
+  "story": "Specialized cells work together in a single animal.",
+  "recipe": [
+   "life",
+   "life"
+  ]
+ },
+ {
+  "id": "crystal",
+  "number": 33,
+  "name": "Crystal",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Salt builds a repeating pattern as its crystals grow.",
+  "recipe": [
+   "salt",
+   "salt"
+  ]
+ },
+ {
+  "id": "fish",
+  "number": 34,
+  "name": "Fish",
+  "tier": 3,
+  "category": "Life",
+  "story": "In moving water, early animals evolve fins and swim.",
+  "recipe": [
+   "life",
+   "wave"
+  ]
+ },
+ {
+  "id": "fog",
+  "number": 35,
+  "name": "Fog",
+  "tier": 3,
+  "category": "Sky",
+  "story": "A cloud settles against the ground.",
+  "recipe": [
+   "cloud",
+   "earth"
+  ]
+ },
+ {
+  "id": "geyser",
+  "number": 36,
+  "name": "Geyser",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Trapped steam drives a column of hot water skyward.",
+  "recipe": [
+   "hot-spring",
+   "steam"
+  ]
+ },
+ {
+  "id": "glacier",
+  "number": 37,
+  "name": "Glacier",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Layer upon layer of snow compresses into moving ice.",
+  "recipe": [
+   "snow",
+   "snow"
+  ]
+ },
+ {
+  "id": "ice",
+  "number": 38,
+  "name": "Ice",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Slush freezes into a solid sheet.",
+  "recipe": [
+   "snow",
+   "water"
+  ]
+ },
+ {
+  "id": "lightning",
+  "number": 39,
+  "name": "Lightning",
+  "tier": 3,
+  "category": "Sky",
+  "story": "An electrical discharge lights up the cloud.",
+  "recipe": [
+   "cloud",
+   "energy"
+  ]
+ },
+ {
+  "id": "microbe",
+  "number": 40,
+  "name": "Microbe",
+  "tier": 3,
+  "category": "Life",
+  "story": "A drop of water teems with microscopic life.",
+  "recipe": [
+   "life",
+   "water"
+  ]
+ },
+ {
+  "id": "obsidian",
+  "number": 41,
+  "name": "Obsidian",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Silica-rich lava chills against cold rock before crystals can grow.",
+  "recipe": [
+   "lava",
+   "stone"
+  ]
+ },
+ {
   "id": "plant",
   "number": 42,
   "name": "Plant",
@@ -313,6 +493,66 @@ window.CATALOG = [
   ]
  },
  {
+  "id": "pumice",
+  "number": 43,
+  "name": "Pumice",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Gas bubbles leave a cooling volcanic rock full of holes.",
+  "recipe": [
+   "volcano",
+   "air"
+  ]
+ },
+ {
+  "id": "rain",
+  "number": 44,
+  "name": "Rain",
+  "tier": 3,
+  "category": "Sky",
+  "story": "Cloud droplets grow heavy enough to fall.",
+  "recipe": [
+   "cloud",
+   "water"
+  ]
+ },
+ {
+  "id": "river",
+  "number": 45,
+  "name": "River",
+  "tier": 3,
+  "category": "Matter",
+  "story": "A lake spills over its rim and cuts a channel.",
+  "recipe": [
+   "lake",
+   "water"
+  ]
+ },
+ {
+  "id": "sand",
+  "number": 46,
+  "name": "Sand",
+  "tier": 3,
+  "category": "Matter",
+  "story": "Breaking waves grind rock into grains.",
+  "recipe": [
+   "stone",
+   "wave"
+  ]
+ },
+ {
+  "id": "shadow",
+  "number": 47,
+  "name": "Shadow",
+  "tier": 3,
+  "category": "Sky",
+  "story": "Solid ground blocks the light behind it.",
+  "recipe": [
+   "light",
+   "earth"
+  ]
+ },
+ {
   "id": "soil",
   "number": 48,
   "name": "Soil",
@@ -322,6 +562,30 @@ window.CATALOG = [
   "recipe": [
    "dust",
    "life"
+  ]
+ },
+ {
+  "id": "storm",
+  "number": 49,
+  "name": "Storm",
+  "tier": 3,
+  "category": "Sky",
+  "story": "Strong winds churn a bank of growing clouds.",
+  "recipe": [
+   "cloud",
+   "wind"
+  ]
+ },
+ {
+  "id": "sunlight",
+  "number": 50,
+  "name": "Sunlight",
+  "tier": 3,
+  "category": "Sky",
+  "story": "Sunbeams scatter as they pass through the atmosphere.",
+  "recipe": [
+   "light",
+   "air"
   ]
  },
  {

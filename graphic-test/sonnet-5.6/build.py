@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write catalog.js from ELEMENT_RECIPES.md for Tiers 0-2 and every element drawn here.
+"""Write catalog.js from ELEMENT_RECIPES.md for Tiers 0-3 and every element drawn here.
 Run: python3 build.py"""
 import json
 import re
@@ -18,7 +18,7 @@ for line in (here.parent.parent / "ELEMENT_RECIPES.md").read_text(encoding="utf-
                      "recipe": [] if recipe == "—" else [x.lower().replace(" ", "-") for x in recipe.split(" + ")]})
 
 drawn = set()
-for source in ("elements.js", "elements-more.js"):
+for source in ("elements.js", "elements-more.js", "elements-tier3.js"):
     drawn |= set(re.findall(r"\bid: '([a-z-]+)'", (here / source).read_text(encoding="utf-8")))
 
 # Keep what is shown, plus everything needed to tell its story.
@@ -29,7 +29,7 @@ def need(i):
         keep.add(i)
         for x in by_id[i]["recipe"]:
             need(x)
-for i in drawn | {r["id"] for r in rows if r["tier"] <= 2}:
+for i in drawn | {r["id"] for r in rows if r["tier"] <= 3}:
     need(i)
 
 undrawn = sorted(keep - drawn)

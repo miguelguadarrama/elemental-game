@@ -1,4 +1,4 @@
-/* The rest of Tier 2, assembled from the shared library. */
+/* Tier 2 elements assembled from the shared library. */
 (function (root) {
   'use strict';
   const { TAU, clamp, mix, smooth, frac, wave, hash, noise, ramp, pick, Grid, sparkle, blink } = root.EL;

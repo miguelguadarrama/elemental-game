@@ -3,7 +3,7 @@
   'use strict';
   const { N, Grid, hex } = window.EL;
   const FRAMES = 32, LOOP = 2700;
-  const CACHE_LIMIT = 1500;                          // frames kept (about 14 MB); oldest are dropped
+  const CACHE_LIMIT = 2000;                          // frames kept (about 18 MB), enough for every element at once; oldest are dropped
   const $ = s => document.querySelector(s);
   const art = Object.fromEntries(window.ELEMENTS.map(e => [e.id, e]));
   const info = Object.fromEntries(window.CATALOG.map(e => [e.id, e]));
@@ -51,7 +51,7 @@
   /* ---------- grid ---------- */
   const node = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const glow = id => { const p = Object.values(art[id].ramps)[0]; return '#' + p[Math.floor(p.length * .6)].toString(16).padStart(6, '0'); };
-  const shown = () => list.filter(e => state.tier === 'all' || (state.tier === 'later' ? e.tier > 2 : e.tier === +state.tier));
+  const shown = () => list.filter(e => state.tier === 'all' || (state.tier === 'later' ? e.tier > 3 : e.tier === +state.tier));
 
   function refresh() {
     const grid = $('#grid');
