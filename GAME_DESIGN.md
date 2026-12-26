@@ -264,9 +264,10 @@ No image files are used. Everything is painted by code.
 |---|---|
 | `engine.js` | Pixel grid, noise, lighting, dithering, outlines |
 | `lib.js` | Shared shapes: balls, clouds, rock masses, halos, particles, pines, leaves, crystals, bending tubes, smooth 3D solids, see-through openings |
-| `elements.js`, `elements-more.js`, `elements-tier3.js` | One drawing function and palette per element |
+| `families.js` | Shape families built on `lib.js`: people, animals, birds, trees, fire, sea, buildings, vehicles, machines, globes, lit solids |
+| `elements.js`, `elements-more.js`, `elements-tier3.js` to `elements-tier20.js` | One drawing function and palette per element |
 | `scene.js` | The animated backdrop |
-| `app.js` | The index page: frame cache, only animating what is on screen |
+| `app.js` | The index page: filter by era, frame cache, only drawing and animating what is on screen |
 | `build.py` | Turns the recipe catalogue into the data the page reads |
 
 Frames are drawn when first needed and cached, with a limit so memory stays bounded.
@@ -274,11 +275,11 @@ Frames are drawn when first needed and cached, with a limit so memory stays boun
 ### Adding elements
 
 1. Give the element its own shape, checked against its neighbours in silhouette view.
-2. Build it from `lib.js` where possible, and add to the library when a shape will be reused.
+2. Build it from `families.js` and `lib.js` where possible, and add to them when a shape will be reused.
 3. Take its name, recipe, tier and story from the catalogue, never from the drawing code.
 4. Review it on the index page at desktop and phone sizes.
 
-**The main risk** remains scale. 51 elements are drawn so far (all of Era I, plus Ash), and each needs its own code. Before going much further, the shared library should grow into families (liquids, plants, animals, buildings, machines). Most of the older elements in `elements.js` do not use it yet.
+**All 600 elements are drawn.** Every one animates, and all 32 frames of each draw without errors. A few loops end in a deliberate reset, such as a wall being built again. Some scenes inside a plain square or round frame share an outline, so they are told apart by their contents rather than by silhouette.
 
 ## 11. The living backdrop
 
@@ -342,7 +343,7 @@ Also: a reduced-motion setting, and category cues that do not rely on colour alo
 
 ## 15. Next steps
 
-1. **Art library:** grow `lib.js` into shape families before drawing many more elements.
+1. **Art review:** look through all 600 on the index page and list any to redraw.
 2. **Recipe review:** read through Eras I to III for sense and guessability before building on them.
 3. **Prototype:** a plain playable version to test whether discovery is fun.
 4. Combine the three into a first playable slice.

@@ -7,9 +7,27 @@
   <link rel="stylesheet" href="style.css">
   <script src="engine.js" defer></script>
   <script src="lib.js" defer></script>
+  <script src="families.js" defer></script>
   <script src="elements.js" defer></script>
   <script src="elements-more.js" defer></script>
   <script src="elements-tier3.js" defer></script>
+  <script src="elements-tier4.js" defer></script>
+  <script src="elements-tier5.js" defer></script>
+  <script src="elements-tier6.js" defer></script>
+  <script src="elements-tier7.js" defer></script>
+  <script src="elements-tier8.js" defer></script>
+  <script src="elements-tier9.js" defer></script>
+  <script src="elements-tier10.js" defer></script>
+  <script src="elements-tier11.js" defer></script>
+  <script src="elements-tier12.js" defer></script>
+  <script src="elements-tier13.js" defer></script>
+  <script src="elements-tier14.js" defer></script>
+  <script src="elements-tier15.js" defer></script>
+  <script src="elements-tier16.js" defer></script>
+  <script src="elements-tier17.js" defer></script>
+  <script src="elements-tier18.js" defer></script>
+  <script src="elements-tier19.js" defer></script>
+  <script src="elements-tier20.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="scene.js" defer></script>
   <script src="app.js" defer></script>
@@ -20,18 +38,13 @@
     <div class="wrap">
       <div class="eyebrow">Elemental</div>
       <h1>Element Index</h1>
-      <p>Era I <span aria-hidden="true">◆</span> Primordial</p>
+      <p id="era"></p>
     </div>
   </header>
   <main class="wrap">
     <div class="toolbar">
-      <div class="group" data-key="tier" role="group" aria-label="Filter by tier">
-        <button value="all">All <span id="count"></span></button>
-        <button value="0">Tier 0</button>
-        <button value="1">Tier 1</button>
-        <button value="2">Tier 2</button>
-        <button value="3">Tier 3</button>
-        <button value="later">Later</button>
+      <div class="group" data-key="era" role="group" aria-label="Filter by era">
+        <button value="all">All</button>
       </div>
       <div class="group" data-key="view" role="group" aria-label="Art style">
         <button value="art">Art</button>

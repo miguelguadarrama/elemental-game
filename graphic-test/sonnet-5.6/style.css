@@ -29,10 +29,14 @@ header p span { color: var(--gold); font-size: 9px; margin: 0 7px; vertical-alig
 .toolbar .group:first-child { margin-right: auto }
 .group { display: flex; gap: 3px; padding: 4px; border-radius: 10px; background: #101422; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: 13px; font-weight: 550 }
 .group button { padding: 9px 13px; border-radius: 7px; min-height: 36px }
+.group button b + span { margin-left: 6px }
 .group button:hover { color: #fff }
 .group button[aria-pressed=true] { color: var(--gold); background: #312932; box-shadow: inset 0 0 0 1px #64503e }
 
 #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding-bottom: 48px }
+#grid h2 { grid-column: 1 / -1; margin: 22px 0 2px; font-size: 26px; letter-spacing: -.01em }
+#grid h2:first-child { margin-top: 0 }
+#grid h2 small { margin-left: 12px; font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 0; color: var(--muted) }
 .tile, dialog {
   position: relative;
   border: 1px solid var(--line);
@@ -63,6 +67,7 @@ nav { display: flex; justify-content: space-between; align-items: center; font: 
 nav button { width: 40px; height: 40px; border-radius: 9px; background: #252a40; font: 22px sans-serif; color: #d6dcf5 }
 body:has(dialog[open]) { overflow: hidden }
 
+@media (max-width: 1180px) { [data-key=era] button[aria-pressed=false] b + span { display: none } }
 @media (max-width: 600px) {
   h1 { font-size: 40px }
   header { min-height: 340px }
