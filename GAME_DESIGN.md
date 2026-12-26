@@ -263,8 +263,8 @@ No image files are used. Everything is painted by code.
 | File | Role |
 |---|---|
 | `engine.js` | Pixel grid, noise, lighting, dithering, outlines |
-| `lib.js` | Shared shapes: balls, clouds, rock masses, halos, particles, pines, smooth 3D solids |
-| `elements.js`, `elements-more.js` | One drawing function and palette per element |
+| `lib.js` | Shared shapes: balls, clouds, rock masses, halos, particles, pines, leaves, crystals, bending tubes, smooth 3D solids, see-through openings |
+| `elements.js`, `elements-more.js`, `elements-tier3.js` | One drawing function and palette per element |
 | `scene.js` | The animated backdrop |
 | `app.js` | The index page: frame cache, only animating what is on screen |
 | `build.py` | Turns the recipe catalogue into the data the page reads |
@@ -278,7 +278,7 @@ Frames are drawn when first needed and cached, with a limit so memory stays boun
 3. Take its name, recipe, tier and story from the catalogue, never from the drawing code.
 4. Review it on the index page at desktop and phone sizes.
 
-**The main risk** remains scale. 28 elements are drawn so far, and each needs its own code. Before going much further, the shared library should grow into families (liquids, plants, animals, buildings, machines). Most of the older elements in `elements.js` do not use it yet.
+**The main risk** remains scale. 51 elements are drawn so far (all of Era I, plus Ash), and each needs its own code. Before going much further, the shared library should grow into families (liquids, plants, animals, buildings, machines). Most of the older elements in `elements.js` do not use it yet.
 
 ## 11. The living backdrop
 
