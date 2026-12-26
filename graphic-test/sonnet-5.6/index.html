@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Element Index · Elemental</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="engine.js" defer></script>
+  <script src="lib.js" defer></script>
+  <script src="elements.js" defer></script>
+  <script src="elements-more.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="eyebrow">Elemental</div>
+      <h1>Element Index</h1>
+      <p>Era I <span aria-hidden="true">◆</span> Primordial</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="group" data-key="tier" role="group" aria-label="Filter by tier">
+        <button value="all">All <span id="count"></span></button>
+        <button value="0">Tier 0</button>
+        <button value="1">Tier 1</button>
+        <button value="2">Tier 2</button>
+        <button value="later">Later</button>
+      </div>
+      <div class="group" data-key="view" role="group" aria-label="Art style">
+        <button value="art">Art</button>
+        <button value="sil">Silhouette</button>
+      </div>
+      <div class="group" data-key="motion" role="group" aria-label="Motion">
+        <button value="on">Moving</button>
+        <button value="off">Still</button>
+      </div>
+    </div>
+    <section id="grid" aria-label="Elements"></section>
+  </main>
+  <dialog aria-labelledby="name">
+    <article>
+      <button id="close" aria-label="Close">×</button>
+      <div id="tier"></div>
+      <canvas id="large"></canvas>
+      <h2 id="name"></h2>
+      <p id="story"></p>
+      <div id="recipe"></div>
+      <details id="history"><summary></summary><ol></ol></details>
+      <nav aria-label="Browse elements">
+        <button id="previous" aria-label="Previous element">←</button>
+        <span id="position"></span>
+        <button id="next" aria-label="Next element">→</button>
+      </nav>
+    </article>
+  </dialog>
+</body>
+</html>

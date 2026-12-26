@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+  --gold: #ffda90;
+  --muted: #a6afca;
+  --line: #2b3048;
+  background: #0d101d;
+  color: #f5f4ff;
+  font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+canvas { image-rendering: pixelated }
+button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0; touch-action: manipulation }
+button:disabled { cursor: default }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+.wrap { width: min(1100px, 92%); margin: auto }
+
+header { position: relative; isolation: isolate; min-height: 300px }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2 }
+header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0d1021b0, transparent 55%), linear-gradient(transparent 82%, #0d101d) }
+header .wrap { padding: 34px 0; text-shadow: 0 2px 8px #0d1027 }
+.eyebrow, #tier { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .26em; color: var(--gold) }
+h1, h2 { font: 500 58px/1.06 Georgia, "Times New Roman", serif; letter-spacing: -.035em }
+h1 { margin: 10px 0 11px -2px; color: #fffcf1 }
+header p { color: #dfdef2; font-size: 15px }
+header p span { color: var(--gold); font-size: 9px; margin: 0 7px; vertical-align: 2px }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; padding: 21px 0 }
+.toolbar .group:first-child { margin-right: auto }
+.group { display: flex; gap: 3px; padding: 4px; border-radius: 10px; background: #101422; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: 13px; font-weight: 550 }
+.group button { padding: 9px 13px; border-radius: 7px; min-height: 36px }
+.group button:hover { color: #fff }
+.group button[aria-pressed=true] { color: var(--gold); background: #312932; box-shadow: inset 0 0 0 1px #64503e }
+
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding-bottom: 48px }
+.tile, dialog {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: radial-gradient(ellipse 65% 73% at 50% 46%, color-mix(in srgb, var(--glow) 17%, transparent), transparent 85%), linear-gradient(#1a1e31, #161a2b);
+}
+.tile { display: grid; place-items: center; gap: 9px; padding: 18px 0 15px; font-weight: 550; transition: border-color .15s, transform .15s }
+.tile small { position: absolute; top: 11px; left: 12px; color: #858eae; font: 11px ui-monospace, Menlo, monospace }
+.tile canvas { width: 96px; height: 96px }
+@media (hover: hover) { .tile:hover { border-color: color-mix(in srgb, var(--glow) 60%, #404360); transform: translateY(-3px) } }
+
+dialog { width: min(420px, 94%); max-height: 92vh; padding: 0; color: inherit; background-color: #161a2b; text-align: center; overscroll-behavior: contain }
+dialog::backdrop { background: #040714c4; backdrop-filter: blur(5px) }
+article { padding: 24px }
+#close { position: absolute; top: 8px; right: 8px; font-size: 25px; width: 40px; height: 40px }
+#large { width: 192px; height: 192px; margin: 10px auto; display: block }
+h2 { font-size: 38px }
+#story { color: #c9cfe6; font-size: 15px; line-height: 1.5; margin: 10px 0 }
+#recipe { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 76px; color: var(--muted) }
+.chip { display: grid; justify-items: center; gap: 2px; min-width: 70px; padding: 6px; border-radius: 9px; font-size: 13px; background: #20253a }
+.chip canvas { width: 48px; height: 48px }
+canvas.missing { border: 2px dashed #4a5274; border-radius: 8px }
+details { margin: 14px 0; text-align: left; border-block: 1px solid var(--line); padding: 12px 0 }
+summary { cursor: pointer; color: var(--gold); font-size: 13px }
+ol { margin: 10px 0 0; padding-left: 26px; font-size: 13px; line-height: 1.45; color: var(--muted) }
+ol b { color: #eef0ff }
+nav { display: flex; justify-content: space-between; align-items: center; font: 13px ui-monospace, Menlo, monospace; color: var(--muted) }
+nav button { width: 40px; height: 40px; border-radius: 9px; background: #252a40; font: 22px sans-serif; color: #d6dcf5 }
+body:has(dialog[open]) { overflow: hidden }
+
+@media (max-width: 600px) {
+  h1 { font-size: 40px }
+  header { min-height: 340px }
+  .toolbar .group { width: 100% }
+  .toolbar .group button { flex: 1; padding-inline: 4px }
+  #grid { grid-template-columns: repeat(2, 1fr); gap: 10px }
+}
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; transform: none !important } }

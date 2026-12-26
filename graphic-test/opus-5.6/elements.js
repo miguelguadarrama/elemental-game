@@ -10,7 +10,7 @@
   /* ================= TIER 0: ORIGINS ================= */
 
   add({
-    id: 'fire', name: 'Fire', tier: 0, recipe: null,
+    id: 'fire', still: 0.1, name: 'Fire', tier: 0, recipe: null,
     art: { shape: 'three flame tongues', material: 'fire', motion: 'flicker', details: 'nested heat, loose embers' },
     palette: { heat: '#5a1022 #b3202a #e8481f #fb8a1e #ffc93a #fff3b0', out: '#3a0a1c' },
     draw(g, t, r) {
@@ -123,7 +123,7 @@
   /* ================= TIER 1 ================= */
 
   add({
-    id: 'steam', name: 'Steam', tier: 1, recipe: ['fire', 'water'],
+    id: 'steam', still: 0.3, name: 'Steam', tier: 1, recipe: ['fire', 'water'],
     art: { shape: 'rising plume', material: 'hot vapour', motion: 'billow upward', details: 'boiling pool, spat droplets' },
     palette: { s: '#8d86a8 #b3adc6 #d5d1df #f0ecef #ffffff', warm: '#c08a94 #e2aea8 #f7d3c0 #ffeedd', w: '#17508f #2784cc #5fc3f0 #c4f5ff', out: '#55507a', wo: '#102f63' },
     draw(g, t, r) {
@@ -194,7 +194,7 @@
   });
 
   add({
-    id: 'energy', name: 'Energy', tier: 1, recipe: ['fire', 'air'],
+    id: 'energy', still: 0.1, name: 'Energy', tier: 1, recipe: ['fire', 'air'],
     art: { shape: 'star core in crossed orbits', material: 'plasma', motion: 'orbit and pulse', details: 'comet-tailed charges' },
     palette: { core: '#c22a8c #f0587e #ff9a5c #ffd65a #fff7c4 #ffffff', arc: '#3b2a86 #6a46d8 #a07cff #dccbff #ffffff', out: '#2a1458' },
     draw(g, t, r) {
@@ -231,7 +231,7 @@
   });
 
   add({
-    id: 'mud', name: 'Mud', tier: 1, recipe: ['water', 'earth'],
+    id: 'mud', still: 0.3, name: 'Mud', tier: 1, recipe: ['water', 'earth'],
     art: { shape: 'splat', material: 'wet, glossy', motion: 'bubble and plop', details: 'flung blobs, sky glints' },
     palette: { m: '#2b1a18 #44291f #5f3b28 #7d5234 #9c6c45 #c49a6c', gl: '#e8d6b8 #ffffff', out: '#1c0f10' },
     draw(g, t, r) {
@@ -291,7 +291,7 @@
   });
 
   add({
-    id: 'dust', name: 'Dust', tier: 1, recipe: ['earth', 'air'],
+    id: 'dust', still: 0.05, name: 'Dust', tier: 1, recipe: ['earth', 'air'],
     art: { shape: 'dust devil', material: 'loose grains', motion: 'wind upward', details: 'frayed ribbon, flung specks' },
     palette: { d: '#7a5a48 #a07d5c #c4a178 #dfc49a #f4e3c0', out: '#573c36' },
     draw(g, t, r) {
@@ -380,7 +380,7 @@
   });
 
   add({
-    id: 'mountain', name: 'Mountain', tier: 1, recipe: ['earth', 'earth'],
+    id: 'mountain', still: 0.4, name: 'Mountain', tier: 1, recipe: ['earth', 'earth'],
     art: { shape: 'twin peaks', material: 'faceted rock', motion: 'cloud drifts round the summit', details: 'snowcaps, ridgelines, foothills' },
     palette: { lit: '#6a5a72 #8a7488 #ab929c #cdb6b4', dark: '#2f2a46 #403959 #554b6c #6c6080', snow: '#8fa3d0 #c3d3f0 #f4f8ff #ffffff', foot: '#3d3140 #5b4650 #7d6362', c: '#b9c4dc #e6ecf6 #ffffff', out: '#1c1830' },
     draw(g, t, r) {
@@ -426,7 +426,7 @@
     art: { shape: 'chipped boulder', material: 'hard flat facets', motion: 'a glint crosses it', details: 'cracks, flecks, a small companion' },
     palette: { s: '#33374a #4a5064 #666e80 #868f9c #a9b1b8 #ccd2d2 #eef0ea', out: '#1d1f30' },
     draw(g, t, r) {
-      const P = { a: [6, 33], b: [8, 21], c: [17, 11], d: [29, 8], e: [39, 15], f: [43, 28], h: [38, 40], i: [24, 43], j: [11, 41], k: [16, 23], l: [30, 20], m: [33, 33], n: [19, 35] };
+      const P = { a: [5, 34], b: [7, 22], c: [14, 11], d: [30, 5], e: [41, 15], f: [45, 29], h: [38, 41], i: [24, 43], j: [11, 41], k: [16, 23], l: [30, 20], m: [33, 33], n: [19, 35] };
       const faces = [['b c k', 4], ['c d l k', 5], ['d e l', 4], ['a b k n', 4], ['k l m n', 3], ['l e f m', 2], ['a n j', 1], ['n m i j', 1], ['m f h', 1], ['m h i', 0]];
       const sweep = t * 110 - 25;
       faces.forEach(([k, v]) => g.poly(k.split(' ').map(q => P[q]), (x, y, ix, iy) => {
@@ -451,14 +451,14 @@
 
   add({
     id: 'clay', name: 'Clay', tier: 2, recipe: ['mud', 'fire'],
-    art: { shape: 'pinched lump with a thumbed hollow', material: 'soft satin', motion: 'gives under pressure', details: 'thumbprints, a pinched-off ball' },
+    art: { shape: 'crude pinched bowl', material: 'soft satin', motion: 'gives under pressure', details: 'thumbprints, an uneven lip' },
     palette: { c: '#5e2a33 #84393a #a94f42 #c76a50 #db8a69 #ebae8b #f8d3b4', out: '#451c26' },
     draw(g, t, r) {
-      const q = wave(t), cx = 23.5, my = 17.5 + .8 * q, by = 43, RX = 14.2 + .5 * q, RY = 5;
-      const lip = a => 1 + .07 * Math.sin(a * 3 + .8) + .05 * Math.sin(a * 5 + 2);
+      const q = wave(t), cx = 24, my = 16.5 + .8 * q, by = 43, RX = 18.6 + .5 * q, RY = 6;
+      const lip = a => 1 + .05 * Math.sin(a * 3 + .8) + .04 * Math.sin(a * 5 + 2);
       const mouth = (x, y, k) => { const dx = (x - cx) / (RX * k), dy = (y - my) / (RY * (k < 1 ? k * .86 : 1)); return Math.hypot(dx, dy) / lip(Math.atan2(dy, dx)); };
-      const half = y => { const k = (y - my) / (by - my); return k < 0 || k > 1 ? 0 : (RX + 5.6 * Math.sin(Math.PI * Math.pow(k, .8)) - 2.4 * k * k) * (k > .84 ? Math.sqrt(1 - ((k - .84) / .16) ** 2 * .42) : 1) + .7 * Math.sin(y * .7 + 1); };
-      const dents = [[12, 30, 3.4], [21, 32, 3.7], [30.5, 31, 3.4]];
+      const half = y => { const k = (y - my) / (by - my); return k < 0 || k > 1 ? 0 : (RX + 1.2 * Math.sin(Math.PI * Math.min(1, k * 2.2)) - 8 * Math.pow(k, 1.5)) * (k > .84 ? Math.sqrt(1 - ((k - .84) / .16) ** 2 * .42) : 1) + .7 * Math.sin(y * .7 + 1); };
+      const dents = [[13.5, 30, 3.3], [22, 32, 3.6], [31, 31, 3.3]];
       g.paint((x, y) => {
         const m = mouth(x, y, 1);
         if (m < 1) {                                                // rim, then the thumbed hollow
@@ -474,9 +474,6 @@
         return pick(r.c, clamp(v, 0, .9));
       });
       g.tidy(2).outline(r.out[0]);
-      const b = new Grid(), bx = 41, yy = 40, R = 4.4;
-      b.paint((x, y) => { const nx = (x - bx) / R, ny = (y - yy) / R, d = nx * nx + ny * ny; return d < 1 ? pick(r.c, clamp(lambert(nx, ny, Math.sqrt(1 - d)) * .85 + .1, 0, .99)) : null; });
-      g.over(b.tidy().outline(r.out[0]));
     }
   });
 
@@ -530,7 +527,7 @@
   });
 
   add({
-    id: 'salt', name: 'Salt', tier: 2, recipe: ['sea', 'fire'],
+    id: 'salt', still: 0.45, name: 'Salt', tier: 2, recipe: ['sea', 'fire'],
     art: { shape: 'cluster of cubes', material: 'clear crystal', motion: 'glints hop between corners', details: 'stepped faces, spilled grains' },
     palette: { top: '#c9dcf4 #e6f2fd #ffffff', left: '#8fb0dc #b2cdec #d8e8f8', right: '#5d74b0 #7b92c8 #a1b5de', rose: '#e9b9cf #f7dbe4', out: '#333f78' },
     draw(g, t, r) {
@@ -554,7 +551,7 @@
   });
 
   add({
-    id: 'life', name: 'Life', tier: 2, recipe: ['sea', 'energy'],
+    id: 'life', still: 0.42, name: 'Life', tier: 2, recipe: ['sea', 'energy'],
     art: { shape: 'first cell, dividing', material: 'glowing membrane', motion: 'one becomes two, and back', details: 'twin nuclei, spindle threads' },
     palette: { b: '#0f5a5c #15807a #25aa8c #55d29a #a2f0ae #e4ffd0', nu: '#c9742a #ffb13a #ffe36e #fffbd2', out: '#0a3444', halo: '#3fd6a0' },
     draw(g, t, r) {

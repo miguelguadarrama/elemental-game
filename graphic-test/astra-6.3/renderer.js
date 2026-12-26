@@ -60,7 +60,7 @@
       ctx.fillRect(0,0,48,48);
       ctx.globalCompositeOperation = 'source-over';
     }
-    if (canvas.width !== dim) canvas.width = canvas.height = dim;
+    if (canvas.width !== dim || canvas.height !== dim) canvas.width = canvas.height = dim;
     const out = canvas.getContext('2d');
     out.clearRect(0,0,dim,dim);
     out.imageSmoothingEnabled = false;

@@ -1,0 +1,149 @@
+:root {
+  color-scheme: dark;
+  --gold: #ffda90;
+  --muted: #a6afca;
+  --line: #2b3048;
+  background: #0d101d;
+  color: #f5f4ff;
+  font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+.wrap { width: min(1100px, 92%); margin: auto }
+header { position: relative; isolation: isolate; background: #15192c }
+header .wrap { padding: 33px 0 31px; text-shadow: 0 2px 8px #0d1027 }
+#landscape {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  image-rendering: pixelated;
+}
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0d102198, transparent 72%),linear-gradient(transparent 80%, #0d101d);
+}
+.eyebrow, #tier {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .26em;
+  color: var(--gold);
+}
+h1, h2 { font: 500 62px/1.06 Georgia, "Times New Roman", serif; letter-spacing: -.035em }
+h1 { margin: 10px 0 11px -2px; color: #fffcf1 }
+header p { color: #dfdef2; font-size: 15px; letter-spacing: .04em }
+header p span { color: var(--gold); font-size: 9px; margin: 0 7px; vertical-align: 2px }
+.toolbar, .filters, .modes, .modes button, nav, .compare, #recipe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toolbar { padding: 21px 0 }
+.filters, .modes { gap: 4px; color: var(--muted); font-size: 14px; font-weight: 550 }
+.filters button, .modes button { padding: 10px 16px; border-radius: 7px }
+.filters button:hover, .modes button:hover { color: white }
+.filters button[aria-pressed=true] { color: var(--gold); background: #312932; box-shadow: inset 0 0 0 1px #64503e }
+.filters span { margin-left: 4px; font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums }
+.modes { border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); padding: 4px; background: #101422 }
+.modes button { gap: 8px; padding: 8px 13px; font-size: 13px }
+.modes svg { width: 14px; height: 14px }
+.modes button[aria-pressed=true] { background: #2c334e; color: #faf9ff; box-shadow: inset 0 1px #424963 }
+#grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding-bottom: 40px }
+.tile, dialog {
+  position: relative;
+  background: radial-gradient(ellipse 65% 73% at 50% 46%, color-mix(in srgb,var(--glow) 13%,transparent), transparent 85%),
+    linear-gradient(#1a1e31, #161a2b);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: inset 0 1px #ffffff04, 0 3px 5px #070a151e;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  gap: 9px;
+  padding: 16px 0 17px;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: .01em;
+  transition: border-color .15s, transform .15s;
+}
+.tile small {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  color: #858eae;
+  font: 11px ui-monospace, Menlo, monospace;
+  letter-spacing: .04em;
+}
+.tile canvas { width: 96px; filter: drop-shadow(0 5px 3px #07091755) }
+@media (hover:hover) {
+  .tile:hover { border-color: color-mix(in srgb,var(--glow) 55%, #404360); transform: translateY(-3px) }
+}
+dialog {
+  width: min(380px,92%);
+  padding: 0;
+  color: inherit;
+  background-color: #161a2b;
+  border-color: #3e465c;
+  box-shadow: 0 20px 90px #02040f99;
+  text-align: center;
+}
+dialog::backdrop { background: #040714bf; backdrop-filter: blur(6px) }
+article { padding: 26px }
+#tier { justify-content: center; font-size: 11px; letter-spacing: .17em }
+#close { position: absolute; top: 9px; right: 9px; font-size: 25px }
+#large { width: min(192px,40vh); margin: 14px auto; display: block }
+h2 { font-size: 40px }
+#recipe { justify-content: center; gap: 10px; height: 40px; color: #c2cae0; font-size: 14px }
+#recipe canvas { width: 24px }
+.compare { border-block: 1px solid #373c51; margin: 16px 0; padding: 16px 0 }
+.compare div { width: 33%; font-size: 12px; color: var(--muted) }
+.compare canvas { display: block; width: 48px; margin: 0 auto 8px }
+nav { font: 13px ui-monospace, Menlo, monospace; color: var(--muted) }
+nav button, #close { color: #d6dcf5; width: 40px; height: 40px; border-radius: 9px }
+nav button { font: 22px sans-serif; background: #252a40 }
+nav button:hover, #close:hover { background: #323853 }
+body:has(dialog[open]) { overflow: hidden }
+@media(max-width:950px) {
+  #grid { grid-template-columns: repeat(4,1fr) }
+  .tile small { left: 10px; top: 10px }
+}
+@media(max-width:740px) {
+  .toolbar { flex-direction: column; gap: 12px; padding: 16px 0 }
+  .filters, .modes { width: 100%; max-width: 410px }
+  .toolbar button { flex: 1; justify-content: center; padding-inline: 6px }
+  h1 { font-size: 46px }
+  header .wrap { padding: 23px 0 }
+  #grid { grid-template-columns: repeat(3,1fr); gap: 10px }
+  .tile { padding: 18px 0 13px; font-size: 14px; gap: 7px }
+  .tile canvas { width: 80px }
+}
+@media(max-width:500px) {
+  #grid { grid-template-columns: repeat(2,1fr) }
+  h1 { font-size: 40px }
+  .tile canvas { width: 96px }
+  .modes button { gap: 6px }
+  .eyebrow { font-size: 10px }
+  .tile small { font-size: 10px }
+  header p { font-size: 13px }
+}
+@media(prefers-reduced-motion: reduce) {
+  .tile { transition: none; transform: none !important }
+}

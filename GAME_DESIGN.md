@@ -1,6 +1,6 @@
 # Elemental: Game Design
 
-*Working title. Draft 5. Items marked **(proposed)** are suggestions still awaiting a decision.*
+*Working title. Draft 6. Items marked **(proposed)** are suggestions still awaiting a decision.*
 
 ## 1. The pitch
 
@@ -20,10 +20,10 @@ It is a long game, meant to be completed over many sessions.
 | Topic | Decision |
 |---|---|
 | World size | Big |
-| Art | Automated and drawn entirely in code |
+| Art | Pixel art drawn entirely in code, using the style and engine of [graphic-test/sonnet-5.6](graphic-test/sonnet-5.6/) |
 | Theme | Nature to technology, then the future; cosmic and mythic where they make sense |
 | Realism | Realistic up to the present day; creative liberties only in the future |
-| Backdrop | Animated scenery drawn in code that changes with each era; pixel art likely |
+| Backdrop | Animated scenery drawn in code that changes with each era; pixel art |
 | Index | Silhouettes; name revealed once the tier is reached |
 | Recipes per element | One. Alternates may be reconsidered later |
 | Recipe size | Two, growing to three or more in later tiers |
@@ -244,27 +244,45 @@ Recipes should be **logical in hindsight**. The player should think "of course",
 
 ## 10. Art drawn in code
 
-No image files. Each element is a small description in data that a renderer turns into a picture.
+**Decided:** the game uses the graphic style and engine in [graphic-test/sonnet-5.6](graphic-test/sonnet-5.6/). Open its `index.html` to see the reference. The other folders in `graphic-test/` are earlier experiments.
 
-| Layer | Decides | Examples |
-|---|---|---|
-| Shape | The silhouette | Drop, flame, crystal, leaf, creature, building, gear, planet |
-| Material | How the surface is filled | Liquid, fire, stone grain, metal sheen, glow |
-| Palette | Colours | Blended from ingredients, adjusted by category |
-| Motion | How it lives | Flicker, ripple, sway, pulse, orbit |
-| Details | What makes it unique | Parts, patterns, particles, a fixed random seed |
+No image files are used. Everything is painted by code.
 
-```
-Glass = shape: pane  +  material: transparent  +  palette: from Sand and Fire  +  motion: glint
-```
+### The style
 
-- **Vectors or pixel art?** **(proposed)** Pixel art for both elements and backdrops, so they look like one world. The art test should confirm that small elements stay recognisable, comparing against vectors.
-- **The main risk** is 600 elements looking like recoloured blobs. Colour and material can be generated, but each element needs a deliberately chosen shape, especially because silhouettes are clues. We should build a gallery page to review them all side by side.
-- **Performance:** animate only what is on screen; the index shows cached still images.
+- **Pixel art** on a 48 × 48 grid per element, scaled up with hard edges.
+- **Light from the top left**, with shading in steps from a small palette for each material.
+- **One-pixel dark outline** around solid shapes.
+- **Bright, slightly boosted colour** on a deep, dark background, each card glowing in its element's colour.
+- **Animation that changes the shape**, not just bobbing: flames lick, cells divide, clouds churn.
+- **Seamless loops**, currently 32 frames over 2.7 seconds.
+- **A clear silhouette** that cannot be mistaken for another element in the catalogue.
+
+### The engine
+
+| File | Role |
+|---|---|
+| `engine.js` | Pixel grid, noise, lighting, dithering, outlines |
+| `lib.js` | Shared shapes: balls, clouds, rock masses, halos, particles, pines, smooth 3D solids |
+| `elements.js`, `elements-more.js` | One drawing function and palette per element |
+| `scene.js` | The animated backdrop |
+| `app.js` | The index page: frame cache, only animating what is on screen |
+| `build.py` | Turns the recipe catalogue into the data the page reads |
+
+Frames are drawn when first needed and cached, with a limit so memory stays bounded.
+
+### Adding elements
+
+1. Give the element its own shape, checked against its neighbours in silhouette view.
+2. Build it from `lib.js` where possible, and add to the library when a shape will be reused.
+3. Take its name, recipe, tier and story from the catalogue, never from the drawing code.
+4. Review it on the index page at desktop and phone sizes.
+
+**The main risk** remains scale. 28 elements are drawn so far, and each needs its own code. Before going much further, the shared library should grow into families (liquids, plants, animals, buildings, machines). Most of the older elements in `elements.js` do not use it yet.
 
 ## 11. The living backdrop
 
-The backdrop shows how far you have come. It is pixel art, drawn and animated in code.
+The backdrop shows how far you have come. It is pixel art, drawn and animated in code. `scene.js` in the reference folder has the opening scene (cave, campfire, river, volcano); it does not yet react to discoveries or change era.
 
 **(proposed)** It is **one place seen across time**. The same hill, river and horizon stay put while what stands on them changes, so the player can recognise the cave long after a city has grown around it.
 
@@ -310,9 +328,9 @@ Also: a reduced-motion setting, and category cues that do not rely on colour alo
 
 - Runs entirely in the browser; no server or account.
 - Progress saved locally, with **export and import** so a long game is not lost or stuck on one device.
-- Elements, recipes and art descriptions live in **data files**, separate from the code.
+- Elements and recipes come from the **catalogue**, kept separate from the drawing code.
 - A **validator** checks that data: every element reachable, no duplicate ingredient sets, tiers consistent with R4, a story sentence for every element.
-- Canvas or WebGL for the stage, ordinary HTML for the index and menus.
+- HTML canvas for elements and backdrop, using the engine in section 10, with ordinary HTML for the index and menus. Plain JavaScript, no dependencies.
 
 ## 14. Open questions
 
@@ -324,7 +342,7 @@ Also: a reduced-motion setting, and category cues that do not rely on colour alo
 
 ## 15. Next steps
 
-1. **Art test:** compare the approaches in `graphic-test/`, and add the opening cave scene with firelight and water.
+1. **Art library:** grow `lib.js` into shape families before drawing many more elements.
 2. **Recipe review:** read through Eras I to III for sense and guessability before building on them.
 3. **Prototype:** a plain playable version to test whether discovery is fun.
 4. Combine the three into a first playable slice.

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elemental: first 20 elements</title>
+<style>
+  :root { --bg:#1b1d2b; --ink:#eceaf2; --dim:#a3a3b8; --line:#363a52; --lift:#25283a; --hot:#ffc93a; }
+  body[data-bg=dusk]  { --bg:#3a3550; --ink:#f4f0f8; --dim:#c1bad2; --line:#575074; --lift:#453f5e; }
+  body[data-bg=day]   { --bg:#a9c6cf; --ink:#1a2a38; --dim:#38505e; --line:#83a5b0; --lift:#bbd4db; --hot:#7a3b00; }
+  body[data-bg=paper] { --bg:#efe9dc; --ink:#2a2433; --dim:#665d6b; --line:#cfc5b4; --lift:#f8f4ea; --hot:#8a4300; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  canvas { image-rendering:pixelated; display:block; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+  :focus-visible { outline:2px solid var(--hot); outline-offset:2px; }
+  header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:2px solid var(--line); padding:14px 24px; display:flex; flex-wrap:wrap; gap:10px 28px; align-items:center; }
+  h1 { font-size:17px; margin:0 auto 0 0; }
+  .set { display:flex; border:2px solid var(--line); }
+  .set button { padding:6px 11px; min-height:36px; color:var(--dim); }
+  .set button[aria-pressed=true] { background:var(--line); color:var(--ink); }
+  main { max-width:1240px; margin:0 auto; padding:8px 24px 60px; }
+  h2 { font-size:15px; margin:30px 0 12px; color:var(--dim); font-weight:normal; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); }
+  .card { padding:16px 8px 12px; text-align:center; border:2px solid transparent; min-width:0; }
+  .card:hover, .card:focus-visible { background:var(--lift); border-color:var(--line); }
+  .card canvas { margin:0 auto 10px; max-width:100%; }
+  .card b { display:block; }
+  .card span { font-size:13px; color:var(--dim); }
+  dialog { background:var(--bg); color:var(--ink); border:2px solid var(--line); padding:24px; width:min(780px,calc(100vw - 24px)); max-height:calc(100vh - 24px); overflow:auto; }
+  dialog::backdrop { background:#0b0c14cc; }
+  .view { display:flex; flex-wrap:wrap; gap:28px; }
+  .view > canvas { width:min(384px,100%); height:auto; align-self:flex-start; background:var(--lift); }
+  .info { flex:1 1 240px; min-width:0; }
+  .info h3 { font-size:22px; margin:0 0 4px; }
+  .info p { margin:0 0 16px; color:var(--dim); }
+  dl { margin:0 0 18px; } dt { color:var(--dim); font-size:13px; } dd { margin:0 0 8px; }
+  .sizes { display:flex; gap:16px; align-items:flex-end; margin-bottom:18px; }
+  .pal { display:flex; flex-wrap:wrap; gap:8px; } .pal div { display:flex; } .pal i { width:16px; height:16px; }
+  .close { float:right; padding:6px 10px; border:2px solid var(--line); }
+  @media (max-width:560px) { header, main { padding-left:12px; padding-right:12px; } .grid { grid-template-columns:repeat(2,1fr); gap:6px; } }
+</style>
+<body data-bg="night">
+<header>
+  <h1>Elemental: first 20 elements</h1>
+  <div class="set" data-key="view" role="group" aria-label="Icon view"><button value="art">Art</button><button value="sil">Silhouette</button></div>
+  <div class="set" data-key="size" role="group" aria-label="Icon size"><button value="1">48</button><button value="2">96</button><button value="3">144</button></div>
+  <div class="set" data-key="bg" role="group" aria-label="Background"><button value="night">Night</button><button value="dusk">Dusk</button><button value="day">Day</button><button value="paper">Paper</button></div>
+  <div class="set" data-key="motion" role="group" aria-label="Motion"><button value="on">Moving</button><button value="off">Still</button></div>
+</header>
+<main></main>
+<dialog aria-labelledby="dname"></dialog>
+<script src="engine.js"></script>
+<script src="elements.js"></script>
+<script>
+const FRAMES = 32, LOOP = 2700, N = EL.N;
+const state = { view: 'art', size: '3', bg: 'night', motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on' };
+const byId = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* Each frame is drawn once, then reused. Silhouettes always use the still frame. */
+const cache = new Map();
+function frame(e, i, sil) {
+  const key = e.id + i + (sil || '');
+  if (!cache.has(key)) {
+    const g = new EL.Grid(), c = document.createElement('canvas'); c.width = c.height = N;
+    e.draw(g, i < 0 ? e.still || 0 : i / FRAMES, e.ramps);
+    const x = c.getContext('2d'); x.putImageData(g.toImageData(x, sil ? EL.hex(sil) : null), 0, 0);
+    cache.set(key, c);
+  }
+  return cache.get(key);
+}
+const live = new Set();                                             // canvases currently on screen
+const seen = new IntersectionObserver(l => l.forEach(o => { o.isIntersecting ? live.add(o.target) : live.delete(o.target); paint(o.target); }));
+function icon(e, scale) {
+  const c = document.createElement('canvas'); c.width = c.height = N; c.el = e;
+  c.style.width = c.style.height = N * scale + 'px'; c.setAttribute('aria-hidden', 'true'); seen.observe(c); return c;
+}
+let tick = 0;
+function paint(c) {
+  const x = c.getContext('2d'), sil = state.view === 'sil' && !c.art;
+  x.clearRect(0, 0, N, N);
+  x.drawImage(sil ? frame(c.el, -1, getComputedStyle(document.body).getPropertyValue('--dim').trim()) : frame(c.el, state.motion === 'on' ? tick : -1), 0, 0);
+}
+function loop(now) {
+  const n = Math.floor(now % LOOP / LOOP * FRAMES);
+  if (n !== tick && state.motion === 'on') { tick = n; live.forEach(paint); }
+  requestAnimationFrame(loop);
+}
+
+const recipe = e => e.recipe ? e.recipe.map(r => byId[r].name).join(' + ') : 'Origin';
+const main = document.querySelector('main'), dlg = document.querySelector('dialog');
+[...new Set(ELEMENTS.map(e => e.tier))].forEach(tier => {
+  const list = ELEMENTS.filter(e => e.tier === tier), h = document.createElement('h2'), g = document.createElement('div');
+  h.textContent = `Tier ${tier}` + (tier === 2 ? ' (7 of 8, Wave is next on the list)' : ''); g.className = 'grid';
+  list.forEach(e => {
+    const b = document.createElement('button'); b.className = 'card'; b.append(icon(e, 3));
+    b.insertAdjacentHTML('beforeend', `<b>${e.name}</b><span>${recipe(e)}</span>`); b.onclick = () => open(e); g.append(b);
+  });
+  main.append(h, g);
+});
+function open(e) {
+  dlg.innerHTML = `<button class="close">Close</button><div class="view"><div class="info"><h3 id="dname">${e.name}</h3><p>Tier ${e.tier}, ${recipe(e)}</p>
+    <div class="sizes"></div><dl>${Object.entries(e.art).map(([k, v]) => `<dt>${cap(k)}</dt><dd>${cap(v)}</dd>`).join('')}</dl>
+    <div class="pal">${Object.values(e.palette).map(r => `<div>${r.split(/\s+/).map(c => `<i style="background:${c}"></i>`).join('')}</div>`).join('')}</div></div></div>`;
+  const big = icon(e, 8); big.art = true; big.style.width = big.style.height = ''; dlg.querySelector('.view').prepend(big);
+  [.5, 1, 2].forEach(s => { const c = icon(e, s); c.art = true; dlg.querySelector('.sizes').append(c); });
+  dlg.querySelector('.close').onclick = () => dlg.close(); dlg.showModal();
+}
+dlg.onclick = ev => { if (ev.target === dlg) dlg.close(); };
+dlg.onclose = () => { dlg.querySelectorAll('canvas').forEach(c => { seen.unobserve(c); live.delete(c); }); dlg.innerHTML = ''; };
+
+function apply() {
+  document.body.dataset.bg = state.bg;
+  document.querySelectorAll('.set').forEach(s => s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', state[s.dataset.key] === b.value)));
+  document.querySelectorAll('.card canvas').forEach(c => { c.style.width = c.style.height = N * state.size + 'px'; paint(c); });
+  dlg.querySelectorAll('canvas').forEach(paint);
+}
+document.querySelectorAll('.set').forEach(s => s.onclick = ev => { if (ev.target.value) { state[s.dataset.key] = ev.target.value; apply(); } });
+new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in state) state[k] = v; });   // e.g. #bg=day&view=sil
+apply(); requestAnimationFrame(loop);
+if (byId[new URLSearchParams(location.hash.slice(1)).get('open')]) open(byId[new URLSearchParams(location.hash.slice(1)).get('open')]);
+</script>
+</body>
+</html>
