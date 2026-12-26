@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101124" />
+    <title>Elemental · Primordial</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="game/style.css" />
+    <script defer src="graphic-test/sonnet-5.6/engine.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/lib.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-more.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/catalog.js"></script>
+    <script defer src="game/art.js"></script>
+    <script defer src="game/scene.js"></script>
+    <script defer src="game/audio.js"></script>
+    <script defer src="game/game.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><span data-icon="gem"></span><span data-pixel="Elemental">Elemental</span></h1>
+      <nav>
+        <button id="index" aria-label="Element index" title="Element index">
+          <span data-icon="book"></span><span>Index</span>
+        </button>
+        <button id="map" aria-label="Star map" title="Star map">
+          <span data-icon="stars"></span><span>Star map</span>
+        </button>
+        <i></i>
+        <button id="sound" title="Mute sound" aria-label="Mute sound"></button>
+        <button id="settings" aria-label="Settings" title="Settings" data-icon="gear"></button>
+      </nav>
+    </header>
+    <main>
+      <section id="stage" aria-label="Combine elements">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div class="era">
+          <div><i></i>Era I<i></i></div>
+          <h2 data-pixel="Primordial">Primordial</h2>
+        </div>
+        <div id="altar">
+          <div id="pair">
+            <button class="slot" aria-label="Choose first element"></button>
+            <span class="link" data-icon="spark"></span>
+            <button class="slot" aria-label="Choose second element"></button>
+          </div>
+          <p id="prompt" aria-live="polite"></p>
+          <div id="outcome"></div>
+        </div>
+        <button id="hint" class="glass"><span data-icon="bulb"></span>Hint</button>
+        <button
+          id="expand"
+          class="glass"
+          aria-label="Toggle fullscreen"
+          title="Fullscreen (F)"
+          data-icon="expand"
+        ></button>
+      </section>
+      <aside>
+        <button id="handle" aria-label="Expand inventory" aria-expanded="false"></button>
+        <div class="headline">
+          <h2>Elements</h2>
+          <span id="count"></span>
+        </div>
+        <div id="progress"><div></div></div>
+        <div class="tools">
+          <label
+            ><span data-icon="search"></span
+            ><input
+              type="search"
+              id="search"
+              placeholder="Search elements"
+              aria-label="Search elements"
+              autocomplete="off"
+          /></label>
+          <button
+            class="square"
+            id="filter"
+            aria-label="Filter elements"
+            title="Filter elements"
+            data-icon="filter"
+            aria-expanded="false"
+          ></button>
+        </div>
+        <div id="options" hidden></div>
+        <div id="inventory"></div>
+      </aside>
+    </main>
+    <div id="reveal" hidden aria-live="polite"></div>
+    <div id="toast" hidden role="status"></div>
+    <dialog id="panel" aria-labelledby="title"><article></article></dialog>
+    <input type="file" id="import" accept=".json,application/json" hidden />
+  </body>
+</html>
