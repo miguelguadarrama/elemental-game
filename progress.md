@@ -35,3 +35,8 @@ Future work outside this slice: refine sound effects, tune hint costs if desired
 - A touch run on a 320px viewport crafted Humanity’s Time Capsule and opened its 225-step story. Found inventory overflow on short and landscape screens, cramped 4-slot labels, and off-centre short era headings. Adjusted their CSS and normalized apostrophes and hyphens for catalogue search.
 - Final checks passed with python3 tools/validate.py, node tools/build-game.cjs --through 20 --check --strict, node tools/test-world.cjs and node tools/test-game.cjs --all. Verified all 596 combinations, save migration, hints, debug exit/reload, real era artwork and scenes in Chromium. The skill client reached Steam and debug tier 20 with motion enabled. Touch checks passed for a four-input discovery, full story and keyboard apostrophe search. No inventory overflow at 320, 360, 390, 430, 768, 844 or 1280 pixels wide after the fix.
 - Next optional review: playtest the difficulty of the late-game clues and visually compare similar silhouettes in the gallery. No known release blockers. Sonnet drawings and source recipes remain unchanged.
+
+## Backdrop cloud seam
+- Reproduced the hard edge above the volcano at 1920×862 after 22 seconds of cloud movement. The scrolling texture repeated with unrelated cloud shapes on opposite sides.
+- Blended the cloud noise across the wrap before drawing the pixel silhouettes. Used the same three colors in a gradient to remove horizontal bands.
+- Verified matching cloud opacity along the join in Chromium at 1280×720, 1440×900, 1920×862, 2560×1080 and 390×844. Reviewed the moving sky and the second cloud layer with Wind and Cloud unlocked.

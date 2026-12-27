@@ -1,6 +1,6 @@
 // A pixel panorama. Cache terrain independently of the sky, water and fire.
 function landscape(canvas, world) {
-  const { hash, noise, fbm, clamp, frac, TAU } = EL;
+  const { hash, noise, fbm, clamp, frac, mix, smooth, TAU } = EL;
   const H = 256,
     shore = 188,
     sun = 169,
@@ -59,15 +59,22 @@ function landscape(canvas, world) {
 
     // Scalloped clouds, highlighted along their lower edges.
     clouds = c = layer(W * 2);
+    const tint = c.createLinearGradient(0, 102, 0, 151);
+    tint.addColorStop(0, '#6451a46e');
+    tint.addColorStop(0.5, '#aa68ae9c');
+    tint.addColorStop(1, '#f2889c');
+    const cloudNoise = (x, y) => fbm(x * 0.022, y * 0.103, 28, 4);
     for (let x = 0; x < W; x++) {
-      const u = x / W;
+      const center = 137 - 27 * Math.cos((x / W) * TAU);
+      // Blend into the next tile's noise before thresholding to keep crisp, seamless edges.
+      const wrap = smooth(W - 48, W, x);
       for (let y = 70; y < 171; y++) {
-        const cover = 1 - Math.abs(y - 137 + 27 * Math.cos(u * 6.28)) / 42;
-        const f = fbm(x * 0.022, y * 0.103, 28, 4) + cover * 0.22;
+        const cover = 1 - Math.abs(y - center) / 42;
+        const density = cloudNoise(x, y);
+        const f = (wrap ? mix(density, cloudNoise(x - W, y), wrap) : density) + cover * 0.22;
         if (f < 0.735) continue;
-        const col = y < 114 ? '#6451a46e' : y < 139 ? '#aa68ae9c' : '#f2889c';
         const edge = f < 0.76 && y > 124;
-        box(edge ? (y < 144 ? '#f08ba297' : '#ffb184') : col, x, y);
+        box(edge ? (y < 144 ? '#f08ba297' : '#ffb184') : tint, x, y);
       }
     }
     c.drawImage(c.canvas, W, 0);
