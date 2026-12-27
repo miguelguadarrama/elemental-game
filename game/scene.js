@@ -1,6 +1,6 @@
 // A pixel panorama. Cache terrain independently of the sky, water and fire.
-function landscape(canvas) {
-  const { hash, noise, fbm, clamp, frac, mix } = EL;
+function landscape(canvas, world) {
+  const { hash, noise, fbm, clamp, frac, TAU } = EL;
   const H = 256,
     shore = 188,
     sun = 169,
@@ -276,15 +276,284 @@ function landscape(canvas) {
       }
     c.globalAlpha = 1;
   }
-  return (t, known) => {
+  // Discovery effects and era layers paint over the same landscape. They only
+  // run once unlocked. More layers can be added without changing game rules.
+  function showers(t) {
+    const intensity = clamp(1.4 * Math.sin(t * 0.29) - 0.28);
+    if (!intensity) return;
+    c.globalAlpha = intensity * 0.36;
+    for (let i = 0; i < W * 0.55; i++) {
+      const y = frac(t * (0.65 + 0.3 * hash(i, 40)) + hash(i, 34)) * H;
+      const x = (hash(i, 42) * W + W - y * 0.08) % W;
+      box('#c1d9ff', x, y, 1, 2 + hash(i, 65) * 2);
+    }
+    c.globalAlpha = 1;
+  }
+  function jumpingFish(t) {
+    const u = frac(t / 6) * 6;
+    if (u > 1.5) return;
+    const dx = Math.min(22, W * 0.064);
+    if (u < 1) {
+      const x = mid - dx + 2 * dx * u,
+        y = 212 - 14 * Math.sin(Math.PI * u);
+      box('#234065', x - 3, y - 1, 7, 3);
+      box('#6dbbdb', x - 2, y - 1, 5);
+      box('#243047', x - 5, y - 2, 2, 4);
+      box('#f9edaa', x + 2, y);
+    }
+    for (const side of [-1, 1]) {
+      const age = u - (side === 1 ? 1 : 0);
+      if (age < 0 || age > 0.5) continue;
+      c.globalAlpha = 1 - age * 2;
+      const x = mid + dx * side;
+      box('#94d7fc', x - 12 * age, 213, 1 + 24 * age);
+      for (let j = -2; j <= 2; j++)
+        box('#ace6ff', x + j * (1 + 7 * age), 212 - 4 * Math.sin(age * TAU) * hash(j, 40));
+    }
+    c.globalAlpha = 1;
+  }
+  function trees(t) {
+    const count = found.has('forest') ? 32 : 6;
+    for (let i = 0; i < count; i++) {
+      const x = (i % 2 ? W * 0.77 : W * 0.19) + hash(i, 61) * W * 0.12;
+      const y = 202 + hash(i, 59) * 13;
+      const h = 8 + hash(i, 85) * 25;
+      const sway = Math.sin(t * 1.6 + i);
+      box('#181833', x, y - h, 2, h);
+      for (let j = 0; j < h * 0.85; j++) {
+        const half = j * 0.13 + h * 0.08 * frac((j * 3) / h);
+        box('#122237', x - half + sway * (1 - j / h), y - h + j, half * 2 + 1);
+        box('#28514a', x - half + sway * (1 - j / h), y - h + j, half * 0.7 + 1);
+      }
+    }
+  }
+  // Keep the middle of the valley open for the sunset. On narrow screens the
+  // banks get fewer buildings, while characters retain their pixel scale.
+  function flock(t) {
+    for (let i = 0; i < 7; i++) {
+      const x = frac(t / 34 + 0.32) * (W + 60) - 12 - Math.ceil(i / 2) * 11;
+      const y = 145 + (i % 2 ? -1 : 1) * i * 2 + Math.sin(i + t) * 2;
+      const wing = Math.round(1.3 * Math.sin(6 * t + i));
+      box('#402251', x - 1, y, 3);
+      for (const side of [-1, 1]) {
+        box('#402251', x + side * 2, y + wing);
+        box('#402251', x + side * 3, y + 2 * wing);
+      }
+    }
+  }
+  function smoke(x, y, t) {
+    for (let i = 0; i < 14; i++) {
+      const u = frac(i / 14 + t * 0.21);
+      c.globalAlpha = (1 - u) * 0.72;
+      disc('#927199', x + u * u * 19 + Math.sin(u * 8 + t), y - 26 * u, 1 + Math.floor(u * 5));
+    }
+    c.globalAlpha = 1;
+  }
+  function camp(t) {
+    smoke(cave, 196, t);
+    for (const side of [-1, 1]) {
+      const x = cave + side * 12;
+      const y = 204 + Math.round(Math.sin(t * 1.8 + side));
+      const ink = '#24142c';
+      box(ink, x - 2, y, 5, 10);
+      disc(ink, x, y - 2, 3);
+      box('#ff9758', x - side * 2, y - 3, 1, 3);
+      box('#b34f40', x - side * 2, y + 1, 1, 6);
+      for (let i = 1; i <= 5; i++)
+        box(ink, x - side * i, y + 3 + i * Math.sin(t * 2 + side) * 0.6, 2, 2);
+      box(ink, x - 3, 213, 7, 3);
+    }
+    // An ochre running animal above the cave mouth.
+    const x = cave - 8;
+    box('#c36550', x - 5, 165, 10, 4);
+    box('#c36550', x + 4, 162, 2, 6);
+    box('#de825b', x + 5, 162, 4, 2);
+    for (let i = 0; i < 5; i++) {
+      box('#c36550', x + 3 + i, 168 + i);
+      box('#c36550', x - 3 - i, 168 + i);
+      box('#de825b', x + 4 - i, 162 - i * 0.7);
+    }
+    flock(t);
+  }
+  function village(t) {
+    const mills = found.has('windmill');
+    for (const side of [-1, 1]) {
+      const n = Math.max(2, Math.floor(W * 0.16 / 12));
+      for (let i = 0; i < n; i++) {
+        const x = mid + side * (W * 0.1 + 5 + i * 12);
+        const y = 183 - Math.floor(8 * hash(i, side));
+        box('#442444', x - 6, y, 13, 192 - y);
+        box('#996077', x - 5, y, 7, 190 - y);
+        for (let j = 0; j <= 7; j++) {
+          box('#542144', x - j, y - 7 + j, j * 2 + 1);
+          box('#bf605c', x - j, y - 7 + j, j + 1);
+        }
+        box('#ffce77', x - 4, y + 2, 2, 3);
+        box('#ff955c', x + 2, y + 2, 2, 3);
+      }
+      if (found.has('wall')) {
+        const left = side < 0 ? mid - W * 0.29 : mid + W * 0.09;
+        box('#362046', left, 188, W * 0.2, 5);
+        for (let j = 0; j < W * 0.2; j += 4) box('#754059', left + j, 186, 2, 3);
+      }
+    }
+    if (mills) {
+      const x = W * 0.71;
+      for (let j = 0; j < 26; j++) {
+        box('#3d2249', x - 4 - j / 8, 165 + j, 9 + j / 4);
+        box('#c48177', x - 3 - j / 8, 165 + j, 4 + j / 9);
+      }
+      for (let j = 0; j < 8; j++) box('#562046', x - j, 158 + j, 1 + j * 2);
+      for (let i = 0; i < 4; i++) {
+        const a = t * 0.6 + i * TAU / 4 + 0.7;
+        for (let r = 0; r <= 16; r++) {
+          const dx = x + Math.cos(a) * r, dy = 167 + Math.sin(a) * r;
+          if (r > 6) box('#ffd490', dx - Math.sin(a) * 2 - 1, dy + Math.cos(a) * 2 - 1, 3, 3);
+          box('#472440', dx, dy, 2, 2);
+        }
+      }
+    }
+    if (found.has('sailboat')) {
+      const x = mid + Math.sin(t * 0.3) * W * 0.054;
+      const y = 206 + Math.sin(t * 2);
+      for (let j = 0; j < 10; j++) box('#ffe19b', x, y - 11 + j, j * 0.72 + 1);
+      box('#351e48', x - 1, y - 12, 1, 13);
+      box('#351e48', x - 6, y, 15, 2);
+      box('#351e48', x - 4, y + 2, 11);
+    }
+  }
+  function industry(t) {
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const x = mid + side * W * (0.13 + i * 0.046);
+        const y = 156 - (i % 2) * 12 + side * 3;
+        box('#3d244a', x - 2, y, 5, 180 - y);
+        box('#99556a', x - 2, y, 1, 180 - y);
+        box('#502249', x - 3, y, 7, 2);
+        smoke(x, y, t + i);
+      }
+      const left = side < 0 ? mid - W * 0.27 : mid + W * 0.1;
+      for (let i = 0; i < W * 0.17; i++) {
+        const x = left + i;
+        const y = 171 + Math.floor((i % 13) * 0.6);
+        box('#43244b', x, y, 1, 194 - y);
+        box('#a35163', x, y);
+        if (i % 4 < 2) box('#ffa765', x, 180, 1, 4);
+      }
+    }
+    if (!found.has('locomotive')) return;
+    const span = Math.round(W * 0.52), start = mid - span / 2;
+    box('#292043', start, 194, span, 3);
+    for (let i = 0; i < span; i += 16) box('#292043', start + i, 196, 3, 6);
+    c.save();
+    c.beginPath();
+    c.rect(start, 154, span, 40);
+    c.clip();
+    const x = start + frac(t / 13 + 0.52) * (span + 60);
+    for (let j = 1; j < 4; j++) {
+      box('#201738', x - j * 15 - 12, 187, 14, 7);
+      for (let i = 0; i < 4; i++) box('#ffae60', x - j * 15 - 11 + i * 3, 188, 2, 2);
+    }
+    smoke(x - 3, 184, t);
+    box('#1c1431', x - 12, 185, 5, 5);
+    box('#1c1431', x - 4, 184, 3, 6);
+    box('#1c1431', x - 13, 189, 14, 5);
+    box('#fff698', x, 189, 2, 2);
+    c.restore();
+  }
+  function skyline(t, future) {
+    for (const side of [-1, 1]) {
+      const count = Math.max(4, Math.ceil(W * 0.22 / 10));
+      for (let i = 0; i < count; i++) {
+        const x = mid + side * (W * 0.09 + i * W * 0.21 / count);
+        const h = Math.floor(12 + hash(i + side, 54) * 23 + (i % 3 === 1 ? 14 : 0));
+        const top = 193 - h;
+        const edge = future ? '#6edbff' : '#ee7e89';
+        box('#271d49', x - 5, top, 11, h);
+        box(future ? '#36508b' : '#733d67', x - 4, top, 5, h);
+        box(edge, x - 5, top, 1, h);
+        if (future) {
+          for (let j = 0; j < 10; j++) box('#232552', x - j / 2, top - 10 + j, j + 1);
+          for (let j = 1; j < h; j += 7) {
+            box('#141940', x - 7, top + j, 15, 3);
+            box(j % 2 ? edge : '#b482ff', x - 7, top + j, 14);
+          }
+        } else {
+          box('#44204c', x - 3, top - 3, 7, 3);
+          box('#44204c', x, top - 8, 1, 6);
+          if (Math.sin(i + t * 3) > 0) box('#ff3949', x, top - 8);
+        }
+        for (let r = 2; r < h - 1; r += 4)
+          for (let k = -3; k <= 3; k += 3) {
+            const light = hash(i * 8 + k, r + side);
+            if (light > 0.5 + Math.sin(light * 20 + t) * 0.04)
+              box(future ? '#a6f9ff' : light > 0.8 ? '#ffdd87' : '#d78593', x + k, top + r, 1, 2);
+          }
+      }
+    }
+    if (!future) {
+      const x = frac(t / 19 + 0.19) * (W + 40) - 15;
+      box('#ffd3bc66', x - 26, 53, 25);
+      box('#ffe8d3', x, 52, 13, 2);
+      box('#d08db1', x, 50, 2, 3);
+      for (let i = -4; i < 5; i++) box('#eebdcb', x + 7 - Math.abs(i), 53 + i, 2);
+      box('#ff5655', x, 50);
+      return;
+    }
+    // A ringed world hangs clear of the heading and ingredient tray.
+    const x = Math.round(W * 0.135), y = 44;
+    glow(x, y, 29, '#48acff50');
+    const ring = (start) => {
+      for (let i = start; i < start + 80; i++) {
+        const a = i * TAU / 160, dx = 21 * Math.cos(a);
+        box(i % 3 ? '#c98ff2' : '#ffbaea', x + dx, y + 4 * Math.sin(a) - dx * 0.32, 2);
+      }
+    };
+    ring(80);
+    disc('#89eafb', x, y, 12);
+    disc('#5383d1', x + 1, y + 1, 11);
+    disc('#463a97', x + 3, y + 2, 9);
+    ring(0);
+    for (let i = 0; i < 3; i++) {
+      const u = frac(t * (0.06 + i * 0.012) + i * 0.33 + 0.16);
+      const px = u * (W + 44) - 18, py = 142 + 9 * i - u * u * 44;
+      for (let j = 0; j < 18; j++)
+        box('#84f6ff91', px - j, py + j * u * 88 / (W + 44), 1, j < 5 ? 2 : 1);
+      box('#211d4c', px, py - 2, 9, 4);
+      box('#9dfdff', px + 3, py - 3, 4);
+      box('#fffbc2', px + 7, py - 1, 5);
+    }
+  }
+  const effects = { rain: showers, fish: jumpingFish, tree: trees };
+  const eraLayers = {
+    'Stone Age': camp,
+    Civilization: village,
+    Industry: industry,
+    Modern: (t) => skyline(t, false),
+    Future: (t) => skyline(t, true),
+    Life(t) {
+      if (found.has('bird')) flock(t);
+      for (let i = 0; i < W * 0.38; i++) {
+        const x = hash(i, 15) * W;
+        if (Math.abs(x - mid) < W * 0.24) continue;
+        const y = 225 + hash(i, 58) * 31;
+        box(i % 2 ? '#1c5353' : '#236462', x, y, 2, 2 + hash(i, 33) * 4);
+        box('#367866', x + Math.sin(t * 2 + i), y - 1);
+      }
+    },
+  };
+  return (t) => {
+    const known = world.found;
     const w = Math.max(155, Math.round((H * canvas.clientWidth) / canvas.clientHeight));
-    if (w !== W || found !== known || previous !== known.size) {
+    // Only these discoveries affect the expensive cached terrain and sky.
+    const terrainKey = ['light', 'snow', 'lava', 'island'].map((id) => known.has(id)).join();
+    found = known;
+    if (w !== W || previous !== terrainKey) {
       W = w;
       mid = Math.round(W * 0.5);
       cave = Math.round(W * 0.145);
       cone = Math.round(W * 0.83);
-      found = known;
-      previous = known.size;
+      previous = terrainKey;
       canvas.width = W;
       canvas.height = H;
       makeSky();
@@ -351,6 +620,8 @@ function landscape(canvas) {
       box(col, x, y);
     }
     c.globalAlpha = 1;
+    eraLayers[world.era().name]?.(t);
+    for (const id in effects) if (found.has(id)) effects[id](t);
     if (found.has('snow'))
       for (let i = 0; i < W * 0.3; i++)
         box('#ffffff96', hash(i, 34) * W + Math.sin(t + i) * 3, frac(hash(i, 22) + t * 0.064) * H);

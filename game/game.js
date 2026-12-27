@@ -2,18 +2,30 @@
   'use strict';
   const $ = (s) => document.querySelector(s);
   const { sprite, color, icon, paint } = Art;
-  const all = CATALOG.filter((e) => e.tier <= 2);
-  const info = Object.fromEntries(all.map((e) => [e.id, e]));
-  const starters = all.filter((e) => !e.tier).map((e) => e.id);
-  const key = (ids) => [...ids].sort().join('+');
-  const recipes = new Map(all.filter((e) => e.tier).map((e) => [key(e.recipe), e.id]));
+  const world = createWorld(CATALOG, ERAS);
+  const { all, info, starters, key, recipes, named, spent, history, tiers, lastTier } = world;
+  const complete = 'All ' + all.length + ' elements discovered!';
+  const currentEra = () => 'Era ' + world.era().numeral + ' · ' + world.era().name;
+  function updateEra() {
+    const { numeral, name } = world.era();
+    const heading = $('.era h2');
+    if (heading.dataset.pixel === name) return;
+    $('.era div').innerHTML = '<i></i>Era ' + numeral + '<i></i>';
+    heading.dataset.pixel = name;
+    Art.lettering(heading);
+    document.title = 'Elemental · ' + name;
+  }
   const names = (ids) => ids.map((id) => info[id].name).join(' + ');
   const saveKey = 'elemental.primordial.v1';
-  const scene = landscape($('#world')),
+  const scene = landscape($('#world'), world),
     dialog = $('#panel'),
     inventory = $('#inventory');
-  const slots = [...document.querySelectorAll('.slot')];
-  let found = new Set(starters),
+  const tray = $('#slots'),
+    fuse = $('#fuse');
+  let slots = [],
+    placed = [];
+  const ingredients = () => placed.filter(Boolean);
+  let found = world.found,
     failed = new Set(),
     hints = {},
     sound = true;
@@ -21,17 +33,12 @@
   let time = 0,
     lastScene = -Infinity,
     phase = 'play',
-    pair = [],
-    selected = 0,
     target = null,
     elapsed = 0;
   let result,
     fresh,
     toastEnd = 0,
     dragging = null;
-  const named = (e) => !e.tier || all.some((x) => x.tier === e.tier - 1 && found.has(x.id));
-  const spent = (id) => !all.some((e) => !found.has(e.id) && e.recipe.includes(id));
-  const ready = (e) => !found.has(e.id) && e.recipe.every((id) => found.has(id));
   const motionTime = () => (reduced ? -1 : time);
   const refresh = () => paint(motionTime(), true);
   const play = (name) => {
@@ -43,33 +50,16 @@
     toastEnd = time + 2600;
   }
   function snapshot() {
-    return { version: 1, found: [...found], failed: [...failed], hints, sound, reduced };
+    return { version: 2, found: [...found], failed: [...failed], hints, sound, reduced };
   }
+  let saveBlocked = false,
+    beforeTest = null;
   function restore(data) {
-    if (data.version !== 1 || !Array.isArray(data.found) || !Array.isArray(data.failed)) throw Error();
-    const ids = new Set(data.found);
-    if (
-      !starters.every((id) => ids.has(id)) ||
-      [...ids].some((id) => !all.some((e) => e.id === id && e.recipe.every((x) => ids.has(x))))
-    )
-      throw Error();
-    for (const k of data.failed) {
-      const parts = k.split('+');
-      if (parts.length !== 2 || !parts.every((id) => ids.has(id)) || key(parts) !== k || recipes.has(k))
-        throw Error();
-    }
-    const levels = {};
-    for (const [id, n] of Object.entries(data.hints || {})) {
-      if (!all.some((e) => e.id === id) || ![1, 2, 3].includes(n)) throw Error();
-      levels[id] = n;
-    }
-    found = ids;
-    failed = new Set(data.failed);
-    hints = levels;
-    sound = data.sound !== false;
-    reduced = !!data.reduced;
+    ({ found, failed, hints, sound, reduced } = world.restore(data));
+    saveBlocked = false;
   }
   function save() {
+    if (saveBlocked || beforeTest) return;
     try {
       localStorage.setItem(saveKey, JSON.stringify(snapshot()));
     } catch {
@@ -80,7 +70,8 @@
     const stored = localStorage.getItem(saveKey);
     if (stored) restore(JSON.parse(stored));
   } catch {
-    toast('Could not load local progress.');
+    saveBlocked = true;
+    toast('Could not load this save. Autosave paused to protect your progress.');
   }
   document.addEventListener('pointerdown', () => Sound.enable(sound), { capture: true });
   document.addEventListener('keydown', () => Sound.enable(sound), { capture: true });
@@ -101,68 +92,41 @@
   }
   $('#sound').onclick = toggleSound;
 
-  function filters() {
-    return (
-      '<select aria-label="Category"><option value="">All categories</option><option>Matter</option><option>Sky</option><option>Life</option></select>' +
-      '<select aria-label="Discovery status"><option value="">All elements</option><option>Discovered</option><option>Undiscovered</option></select>'
-    );
-  }
-  function tiles(query, container, index = false) {
-    const [cat, status] = [...container.querySelectorAll('select')].map((el) => el.value);
-    const list = all.filter(
-      (e) =>
-        (!cat || e.category === cat) &&
-        (!status || found.has(e.id) === (status === 'Discovered')) &&
-        (!query || (named(e) && e.name.toLowerCase().includes(query.toLowerCase()))),
-    );
-    return (
-      [0, 1, 2]
-        .map((t) => {
-          const group = list.filter((e) => e.tier === t);
-          if (!group.length) return '';
-          const n = group.filter((e) => found.has(e.id)).length;
-          return `<details open data-tier="${t}"><summary class="tier">Tier ${t}<i></i><small>${n === group.length ? icon('check') : n + ' / ' + group.length}</small>${icon('down')}</summary>
-        <div class="grid ${t === 0 && !index ? 'origins' : ''}">${group
-          .map((e) => {
-            const id = e.id,
-              locked = !found.has(id),
-              label = named(e) ? e.name : '???';
-            const meta = index
-              ? `<small>${icon(e.category)} ${e.category} · ${e.tier ? '2 inputs' : 'Origin'}</small>`
-              : '';
-            return `<button class="tile ${locked ? 'locked' : ''}" data-id="${id}" style="--glow:${locked ? '#9296bc' : color(id)}">${sprite(id, locked)}<span>${label}</span>${meta}</button>`;
-          })
-          .join('')}</div></details>`;
-        })
-        .join('') || '<p class="empty">No elements match.</p>'
-    );
-  }
+  const { filters, buildList, filterList, fillTier, starMap } = catalogueViews(world, panel, refresh);
   function updateInventory(reveal) {
-    const closed = [...inventory.querySelectorAll('details:not([open])')].map((d) => +d.dataset.tier);
+    updateEra();
     $('#count').innerHTML = '<b>' + found.size + '</b> / ' + all.length;
     $('#progress div').style.width = (100 * found.size) / all.length + '%';
-    inventory.innerHTML = tiles($('#search').value.trim(), $('#options'));
-    inventory.querySelectorAll('details').forEach((d) => {
-      if (closed.includes(+d.dataset.tier) && info[reveal]?.tier !== +d.dataset.tier) d.open = false;
-      d.ontoggle = refresh;
-    });
+    if (!inventory.firstElementChild) buildList(inventory);
+    else if (reveal) {
+      const section = inventory.querySelector('[data-tier="' + info[reveal].tier + '"]');
+      section.open = true;
+      fillTier(section, false);
+      if (
+        section.nextElementSibling?.matches('details') &&
+        world.tierGroups[info[reveal].tier].filter((e) => found.has(e.id)).length === 1
+      )
+        fillTier(section.nextElementSibling, false);
+    }
+    filterList(inventory, $('#options'), $('#search').value);
     mark();
-    refresh();
   }
   function mark() {
+    const active = ingredients();
     for (const tile of inventory.querySelectorAll('.tile:not(.locked)')) {
-      const id = tile.dataset.id,
-        k = key([pair[0], id]),
-        known = found.has(recipes.get(k)),
+      const id = tile.dataset.id;
+      const k = active.length && active.length < world.capacity() ? key([...active, id]) : null;
+      const known = found.has(recipes.get(k)),
         tried = failed.has(k);
+      const exhausted = !active.length && spent(id);
       tile.classList.toggle('tried', tried);
       tile.classList.toggle('known', known);
-      tile.classList.toggle('spent', !pair.length && spent(id));
+      tile.classList.toggle('spent', exhausted);
       tile.title = tried
         ? 'Tried together'
         : known
           ? 'Already made ' + info[recipes.get(k)].name
-          : !pair.length && spent(id)
+          : exhausted
             ? 'All uses discovered'
             : '';
     }
@@ -205,65 +169,93 @@
       return `<rect x="${50 + Math.sin(a) * r}" y="${50 + Math.cos(a) * r}" width="1.5" height="1.5" fill="#ffdf98" opacity="${0.2 + EL.hash(i, 5) * 0.7}"/>`;
     }).join('')}</svg>`;
   function renderSlots() {
+    const capacity = world.capacity(),
+      count = ingredients().length;
+    if (slots.length !== capacity) {
+      $('#altar').dataset.capacity = capacity;
+      $('#altar').classList.toggle('multi', capacity > 2);
+      tray.innerHTML = Array(capacity)
+        .fill('<button class="slot"></button>')
+        .join('<span class="link">' + icon('spark') + '</span>');
+      slots = [...tray.querySelectorAll('.slot')];
+    }
     slots.forEach((s, i) => {
-      const id = pair.length === 1 && selected === i ? pair[0] : pair.length === 2 ? pair[i] : null;
+      const id = placed[i];
       s.classList.toggle('filled', !!id);
       s.classList.toggle('target', target === i);
       s.style.setProperty('--glow', id ? color(id) : '');
-      s.ariaLabel = id ? 'Remove ' + info[id].name : 'Choose ' + (i ? 'right' : 'left') + ' ingredient';
+      s.ariaLabel = id ? 'Remove ' + info[id].name : 'Choose ingredient ' + (i + 1);
+      if (s.dataset.ingredient === (id || '')) return;
+      s.dataset.ingredient = id || '';
       s.innerHTML =
         rim +
         (id
           ? sprite(id) + '<b>' + info[id].name + '</b>'
           : '<svg class="plus" viewBox="0 0 24 24"><path d="M10 2H14V10H22V14H14V22H10V14H2V10H10Z" fill="currentColor"/></svg>');
     });
+    fuse.hidden = capacity === 2 || phase !== 'play';
+    fuse.disabled = count < 2;
+    fuse.textContent =
+      count < 2
+        ? found.size === all.length && !count
+          ? complete
+          : 'Choose 2–' + capacity + ' elements'
+        : 'Fuse · ' + count;
     $('#prompt').textContent =
-      pair.length === 2
+      phase === 'merge'
         ? 'Combining…'
-        : pair.length
-          ? 'Choose another element'
-          : found.size === all.length
-            ? 'All 26 elements discovered!'
-            : 'Choose two elements to combine';
+        : !fuse.hidden
+          ? ''
+          : count
+            ? 'Choose another element'
+            : found.size === all.length
+              ? complete
+              : 'Choose two elements to combine';
     mark();
     refresh();
   }
-  slots.forEach(
-    (s, i) =>
-      (s.onclick = () => {
-        if (phase !== 'play') return;
-        if (pair.length && selected === i) {
-          pair = [];
-          target = null;
-        } else {
-          target = target === i ? null : i;
-          clearFilters();
-          updateInventory();
-          inventory.scrollTop = 0;
-        }
-        play('tap');
-        renderSlots();
-      }),
-  );
+  tray.onclick = (ev) => {
+    if (phase !== 'play') return;
+    const i = slots.indexOf(ev.target.closest('.slot'));
+    if (i < 0) return;
+    if (placed[i]) {
+      placed[i] = null;
+      target = null;
+    } else {
+      target = target === i ? null : i;
+      clearFilters();
+      updateInventory();
+      inventory.scrollTop = 0;
+    }
+    play('tap');
+    renderSlots();
+  };
   function choose(id, where = target) {
-    if (phase === 'outcome') resetPair();
+    if (phase === 'outcome') resetSlots();
     if (phase !== 'play' || !found.has(id)) return;
     drawer(false);
     $('#search').blur();
-    target = null;
-    if (!pair.length || where === selected) {
-      selected = where ?? 0;
-      pair = [id];
-      play('place');
-      if ($('#search').value || $('#options select:last-child').value === 'Undiscovered') {
-        clearFilters();
-        updateInventory();
-      }
-      renderSlots();
+    const index = where ?? slots.findIndex((_, i) => !placed[i]);
+    if (index < 0) {
+      toast('Fuse or remove an ingredient first.');
       return;
     }
-    pair = selected ? [id, pair[0]] : [pair[0], id];
-    result = recipes.get(key(pair));
+    placed[index] = id;
+    target = null;
+    if ($('#search').value || $('#options select:last-child').value === 'Undiscovered') {
+      clearFilters();
+      updateInventory();
+    }
+    if (slots.length === 2 && ingredients().length === 2) beginFusion();
+    else {
+      play('place');
+      renderSlots();
+    }
+  }
+  function beginFusion() {
+    const ids = ingredients();
+    if (phase !== 'play' || ids.length < 2) return;
+    result = world.resolve(ids);
     fresh = !!result && !found.has(result);
     phase = 'merge';
     elapsed = 0;
@@ -271,9 +263,10 @@
     renderSlots();
     particles(outcome, 32);
   }
+  fuse.onclick = beginFusion;
   inventory.onclick = (ev) => {
     const b = ev.target.closest('.tile');
-    if (phase === 'outcome') resetPair();
+    if (phase === 'outcome') resetSlots();
     if (!b || phase !== 'play') return;
     if (found.has(b.dataset.id)) choose(b.dataset.id);
     else inspect(b.dataset.id);
@@ -315,23 +308,32 @@
       dot.style.opacity = 1 - u;
     });
   }
-  function spiral(u, w) {
+  function spiral(u, slot, width) {
+    // Orbit from each actual slot centre, including gaps in partially filled trays.
+    const start = slot.offsetLeft + width / 2 - tray.clientWidth / 2;
     const angle = EL.smooth(0, 1, u) * Math.PI * 1.52;
-    return { x: w * 0.925 * Math.cos(angle) * (1 - u * u), y: w * 0.65 * Math.sin(angle) * (1 - u) };
+    const radius = start * (1 - u * u);
+    return {
+      start,
+      x: radius * Math.cos(angle),
+      y:
+        -radius * 0.7 * Math.sin(angle) * (1 - u) +
+        width * 0.6 * Math.sin(Math.PI * u) * Math.max(0, 1 - Math.abs(start) / width),
+    };
   }
   function resolve() {
     outcome.replaceChildren();
     phase = 'outcome';
     elapsed = 0;
-    $('#pair').classList.add('vanish');
+    tray.classList.add('vanish');
     $('#prompt').textContent = '';
     if (fresh) {
-      found.add(result);
+      world.discover(result);
       save();
       phase = 'reveal';
       play('burst');
       const e = info[result];
-      const title = found.size === all.length ? 'All 26 elements discovered!' : 'New discovery';
+      const title = found.size === all.length ? complete : 'New discovery';
       reveal.style.setProperty('--glow', color(result));
       reveal.innerHTML = `<div class="eyebrow">✦ &nbsp; ${title} &nbsp; ✦</div>${sprite(result)}
         <h2>${e.name}</h2><p>${e.story}</p><p>Tier ${e.tier} · ${found.size} / ${all.length}</p>`;
@@ -352,8 +354,14 @@
       particles(outcome, 18);
     } else {
       play('fizzle');
-      const k = key(pair);
-      $('#prompt').textContent = failed.has(k) ? 'Already tried this pair' : 'Nothing happened. Try another pair.';
+      const k = key(ingredients());
+      const near = world.nearMiss(ingredients());
+      $('#prompt').textContent =
+        near >= 2
+          ? (near === 2 ? 'Two' : 'Three') + ' of these belong together.'
+          : failed.has(k)
+            ? 'Already tried this combination'
+            : 'Nothing happened. Try another combination.';
       failed.add(k);
       save();
       outcome.style.setProperty('--glow', '#eeab98');
@@ -367,7 +375,7 @@
     reveal.hidden = true;
     reveal.replaceChildren();
     if (reduced) {
-      resetPair();
+      resetSlots();
       return;
     }
     flight = ghost(result);
@@ -386,19 +394,19 @@
       width: lerp(startRect.width, endRect.width) + 'px',
     });
   }
-  function resetPair() {
+  function resetSlots() {
     $('main').inert = false;
     $('header').inert = false;
     if (fresh) inventory.querySelector('[data-id="' + result + '"]')?.classList.add('flash');
     flight?.remove();
     flight = null;
     phase = 'play';
-    pair = [];
+    placed = [];
     fresh = false;
     result = null;
     target = null;
-    $('#pair').classList.remove('vanish');
-    for (const el of [...slots, $('.link')]) el.style.cssText = '';
+    tray.classList.remove('vanish');
+    for (const el of tray.children) el.style.cssText = '';
     outcome.replaceChildren();
     renderSlots();
   }
@@ -408,35 +416,36 @@
       const u = Math.min(1, elapsed / (reduced ? 100 : 680));
       if (!reduced) {
         const w = slots[0].offsetWidth;
-        const point = spiral(u, w);
+        const active = slots.filter((_, i) => placed[i]);
         outcome.querySelectorAll('i').forEach((dot, i) => {
-          const side = i % 2,
-            sign = side ? 1 : -1,
+          const slot = active[i % active.length],
             age = i / 32;
-          const { x, y } = spiral(Math.max(0, u - age * 0.29), w);
-          dot.style.background = color(pair[side]);
+          const { x, y } = spiral(Math.max(0, u - age * 0.29), slot, w);
+          dot.style.background = color(slot.dataset.ingredient);
           dot.style.opacity = Math.min(u * 5, 1) * (1 - age);
-          dot.style.transform = 'translate(' + sign * x + 'px,' + -sign * y + 'px) scale(' + (2 - 1.6 * age) + ')';
+          dot.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (2 - 1.6 * age) + ')';
         });
-        slots.forEach((s, i) => {
-          const dx = w * 0.925 - point.x,
-            dy = point.y;
-          const sign = i ? -1 : 1;
-          s.style.transform = `translate(${sign * dx}px,${sign * dy}px) scale(${1 - u * u * 0.9})`;
-          s.style.filter = 'brightness(' + (1 + u * u * 2) + ')';
-        });
-        $('.link').style.opacity = 1 - u;
+        for (const slot of slots) {
+          if (!slot.dataset.ingredient) {
+            slot.style.opacity = 1 - u;
+            continue;
+          }
+          const { x, y, start } = spiral(u, slot, w);
+          slot.style.transform = `translate(${x - start}px,${y}px) scale(${1 - u * u * 0.9})`;
+          slot.style.filter = 'brightness(' + (1 + u * u * 2) + ')';
+        }
+        tray.querySelectorAll('.link').forEach((el) => (el.style.opacity = 1 - u));
       }
       if (u >= 1) resolve();
     } else if (phase === 'outcome') {
       burst(outcome, Math.min(1, elapsed / 750), result ? 160 : 90);
-      if (elapsed >= 1050) resetPair();
+      if (elapsed >= 1050) resetSlots();
     } else if (phase === 'reveal') {
       burst(reveal, Math.min(1, elapsed / 1350), Math.min(440, innerWidth * 0.6));
       if (elapsed >= (found.size === all.length ? 3500 : 1850)) collect();
     } else if (phase === 'flight') {
       moveFlight(Math.min(1, elapsed / 450));
-      if (elapsed >= 450) resetPair();
+      if (elapsed >= 450) resetSlots();
     }
   }
   reveal.onclick = collect;
@@ -489,11 +498,11 @@
     const b = hoverAt(e);
     if (!b) return;
     if (b.dataset.id && b !== d.tile) {
-      pair = [];
+      placed = [];
       choose(d.id, 0);
       choose(b.dataset.id, 1);
     } else if (slots.includes(b)) {
-      choose(d.id, pair.length ? 1 - selected : slots.indexOf(b));
+      choose(d.id, slots.length === 2 && placed[slots.indexOf(b)] ? null : slots.indexOf(b));
     } else if (b === stage) choose(d.id);
   }
   document.addEventListener('pointerup', drop);
@@ -517,34 +526,10 @@
     swiped = false;
   };
 
-  const riddles = {
-    dust: 'I dance in a sunbeam and settle on a shelf.',
-    energy: 'You cannot hold me, but every moving thing needs me.',
-    lava: 'A river of rock that glows in the dark.',
-    mist: 'I hide the valley without making a sound.',
-    mountain: 'I grow where two great plates meet.',
-    mud: 'I keep a footprint until the next rain.',
-    sea: 'A thousand rivers end in me.',
-    steam: 'I whistle from a kettle when it gets too hot.',
-    wind: 'I bend the branches, but you never see me.',
-    clay: 'The finest grains settle. A potter takes the rest.',
-    cloud: 'A veil that floats far above your head.',
-    heat: 'I pass from a kettle to your fingertips.',
-    'hot-spring': 'I bubble from below, warm even in winter.',
-    island: 'Born in an eruption, surrounded by blue.',
-    lake: 'I mirror the peaks that hold me in place.',
-    life: 'Something stirs in the ancient ocean.',
-    light: 'I race from a flame to your eyes.',
-    salt: 'When the tide dries, my white crystals remain.',
-    snow: 'A winter blanket on high peaks.',
-    stone: 'Once molten, now cool and still.',
-    volcano: 'My summit breathes smoke and sometimes fire.',
-    wave: 'I roll toward the shore without ever walking.',
-  };
   const stack = [];
   let replay = null;
   function panel(title, content, kind = '') {
-    if (phase === 'outcome') resetPair();
+    if (phase === 'outcome') resetSlots();
     if (phase !== 'play') return false;
     if (dialog.open) {
       stack.push({
@@ -604,19 +589,16 @@
     if (
       !panel(
         'Element index',
-        `<div class="indexbody"><div class="caption">Era I · Primordial &nbsp; / &nbsp; ${found.size} of ${all.length} discovered</div>
+        `<div class="indexbody"><div class="caption">${currentEra()} &nbsp; / &nbsp; ${found.size} of ${all.length} discovered</div>
       <div class="tools"><label>${icon('search')}<input type="search" id="lookup" aria-label="Search index" placeholder="Search index"></label></div>
       <div id="refine">${filters()}</div><div id="entries"></div></div>`,
         'index',
       )
     )
       return;
+    buildList($('#entries'), true);
     function show() {
-      $('#entries').innerHTML = tiles($('#lookup').value.trim(), $('#refine'), true);
-      $('#entries')
-        .querySelectorAll('details')
-        .forEach((d) => (d.ontoggle = refresh));
-      refresh();
+      filterList($('#entries'), $('#refine'), $('#lookup').value);
     }
     $('#lookup').oninput = $('#refine').onchange = show;
     $('#entries').onclick = (e) => {
@@ -627,22 +609,22 @@
   };
   const chip = (id) => `<button class="chip" data-detail="${id}">${sprite(id)}${info[id].name}</button>`;
   const meta = (e) =>
-    `<div class="meta">Tier ${e.tier} &nbsp; · &nbsp; ${icon(e.category)} ${e.category}${e.tier ? ' &nbsp; · &nbsp; 2 ingredients' : ''}</div>`;
+    `<div class="meta">Tier ${e.tier} &nbsp; · &nbsp; ${icon(e.category)} ${e.category}${e.tier ? ' &nbsp; · &nbsp; ' + e.recipe.length + ' ingredients' : ''}</div>`;
   function clue(e) {
     const level = hints[e.id] || 0;
-    const [a, b] = e.recipe;
+    const [a] = e.recipe;
     const text = [
       '',
       'One ingredient belongs to ' + info[a].category + '.',
       'One ingredient is ' + info[a].name + '.',
-      names([a, b]),
+      names(e.recipe),
     ][level];
     $('#clue').innerHTML =
       (text ? '<p>' + text + '</p>' : '') +
       (level < 3
         ? '<button class="action gold" id="clueButton">' +
           icon('bulb') +
-          ['Hint', 'Reveal one ingredient', 'Reveal both ingredients'][level] +
+          ['Hint', 'Reveal one ingredient', 'Reveal all ingredients'][level] +
           '</button>'
         : '');
     if (level < 3)
@@ -653,25 +635,16 @@
         clue(e);
       };
   }
-  function history(id, highlights = false) {
-    const chain = new Set();
-    function visit(item) {
-      if (chain.has(item.id)) return;
-      chain.add(item.id);
-      const inputs = item.recipe.map((x) => info[x]);
-      if (highlights && inputs.length) visit(inputs.sort((a, b) => b.tier - a.tier)[0]);
-      else inputs.forEach(visit);
-    }
-    visit(info[id]);
-    return all.filter((e) => chain.has(e.id));
-  }
   function inspect(id) {
     const e = info[id],
       known = found.has(id),
       visible = named(e);
     const preview = `<div class="preview" style="--glow:${known ? color(id) : '#8985c4'}">${sprite(id, !known)}${meta(e)}</div>`;
     if (!known) {
-      const copy = visible ? riddles[id] : 'Discover a tier ' + (e.tier - 1) + ' element to reveal this name.';
+      const copy = visible
+        ? RIDDLES[id] ||
+          'Look among the ' + e.category + ' elements. My recipe uses ' + e.recipe.length + ' ingredients.'
+        : 'Discover a tier ' + (e.tier - 1) + ' element to reveal this name.';
       if (
         panel(visible ? e.name : 'Undiscovered', preview + '<p>' + copy + '</p><div id="clue"></div>', 'detail') &&
         visible
@@ -679,7 +652,7 @@
         clue(e);
       return;
     }
-    const children = all.filter((x) => x.recipe.includes(id) && found.has(x.id));
+    const children = world.uses.get(id).filter((x) => found.has(x.id));
     const full = history(id);
     if (
       !panel(
@@ -702,12 +675,20 @@
     let expanded = false;
     function showSteps() {
       const list = expanded ? full : history(id, true);
-      $('#steps').innerHTML = list
-        .map(
-          (x) => `<button class="step" data-detail="${x.id}">${sprite(x.id)}
+      const steps = (entries) =>
+        entries
+          .map(
+            (x) => `<button class="step" data-detail="${x.id}">${sprite(x.id)}
         <span><b>${x.name}</b>${x.tier ? ' · ' + names(x.recipe) : ''}<br>${x.story}</span></button>`,
-        )
-        .join('');
+          )
+          .join('');
+      const chapters = world.eras.map((era) => {
+        const entries = list.filter((x) => world.eraByTier[x.tier] === era);
+        if (!entries.length) return '';
+        if (world.eras.length === 1) return steps(entries);
+        return `<details open class="chapter"><summary>Era ${era.numeral} · ${era.name} (${entries.length})</summary>${steps(entries)}</details>`;
+      });
+      $('#steps').innerHTML = chapters.join('');
       $('#chain').textContent = expanded ? 'Highlights' : 'Full story (' + full.length + ')';
       refresh();
     }
@@ -744,76 +725,16 @@
     refresh();
   }
   $('#hint').onclick = () => {
-    const possible = all.filter(ready);
-    const next = possible.find((e) => pair.length && e.recipe.includes(pair[0])) || possible[0];
+    const next = world.hint(ingredients());
     if (next) inspect(next.id);
     else
       panel(
         'All elements discovered',
-        '<p>You found all 26 elements through tier 2. Explore your discoveries in the star map.</p>',
+        `<p>You found all ${all.length} elements through tier ${lastTier}. Explore your discoveries in the star map.</p>`,
         'detail',
       );
   };
 
-  // Build a tiered graph from discovered recipes only. Every node links to its story.
-  function starMap(list, focus = '') {
-    if (
-      !panel(
-        focus ? 'Family tree' : 'Star map',
-        `
-      <div class="mapViewport"><div id="graph"></div></div>
-      <div class="zoom"><button class="square" id="minus" aria-label="Zoom out">−</button>
-      <span id="scale"></span><button class="square" id="plus" aria-label="Zoom in">+</button></div>`,
-        'map',
-      )
-    )
-      return;
-    const graph = $('#graph'),
-      positions = new Map();
-    const tiers = [0, 1, 2].map((t) => list.filter((e) => e.tier === t)).filter((g) => g.length);
-    const width = Math.max(380, ...tiers.map((g) => g.length * 102)),
-      height = Math.max(310, tiers.length * 180);
-    // Place siblings close to their ingredients to reduce crossed links.
-    const centre = (e) => e.recipe.reduce((total, id) => total + positions.get(id).x, 0) / e.recipe.length;
-    tiers.forEach((g, j) => {
-      if (j) g.sort((a, b) => centre(a) - centre(b));
-      g.forEach((e, i) =>
-        positions.set(e.id, { x: ((i + 0.5) * width) / g.length, y: ((j + 0.5) * height) / tiers.length }),
-      );
-    });
-    let lines = '',
-      buttons = '';
-    for (const e of list) {
-      const { x, y } = positions.get(e.id);
-      for (const id of new Set(e.recipe)) {
-        const p = positions.get(id);
-        lines += `<path data-from="${id}" data-to="${e.id}" d="M${p.x} ${p.y} C${p.x} ${(p.y + y) / 2} ${x} ${(p.y + y) / 2} ${x} ${y}" />`;
-      }
-      buttons += `<button class="node" data-detail="${e.id}" style="--glow:${color(e.id)};left:${x}px;top:${y}px">${sprite(e.id)}${e.name}</button>`;
-    }
-    graph.style.width = width + 'px';
-    graph.style.height = height + 'px';
-    graph.innerHTML = `<svg viewBox="0 0 ${width} ${height}">${lines}</svg>${buttons}`;
-    const view = $('.mapViewport');
-    let scale = Math.max(0.55, Math.min(1, view.clientWidth / width, view.clientHeight / height));
-    function zoom(delta) {
-      scale = EL.clamp(scale + delta, 0.25, 2);
-      graph.style.zoom = scale;
-      $('#scale').textContent = Math.round(scale * 100) + '%';
-      refresh();
-    }
-    function highlight(e) {
-      const id = e.target.closest('.node')?.dataset.detail;
-      graph
-        .querySelectorAll('path')
-        .forEach((p) => p.classList.toggle('lit', !!id && [p.dataset.from, p.dataset.to].includes(id)));
-    }
-    graph.onpointerover = graph.onfocusin = highlight;
-    graph.onpointerleave = highlight;
-    $('#minus').onclick = () => zoom(-0.15);
-    $('#plus').onclick = () => zoom(0.15);
-    zoom(0);
-  }
   $('#map').onclick = () => starMap(all.filter((e) => found.has(e.id)));
 
   function fullscreen() {
@@ -832,7 +753,7 @@
       return;
     }
     if (e.key === 'Escape' && phase === 'play') {
-      pair = [];
+      placed = [];
       target = null;
       drawer(false);
       renderSlots();
@@ -846,17 +767,29 @@
         `<div class="prefs">
       <label>Sound effects<input type="checkbox" id="audio" ${sound ? 'checked' : ''}></label>
       <label>Reduced motion<input type="checkbox" id="motion" ${reduced ? 'checked' : ''}></label>
-      <h3>Progress</h3><p>Progress saves in this browser. Export a copy to continue on another device.</p>
+      <details id="debug" ${beforeTest ? 'open' : ''}><summary>Debug · Complete tiers</summary>
+        <p>Choose a tier to complete it and all earlier tiers in a temporary game. Exit test or reload to return to your save.</p>
+        <div class="actions">${tiers.map((t) => `<button class="action" data-complete="${t}" aria-label="Complete through tier ${t}">Tier ${t}</button>`).join('')}</div>
+        ${beforeTest ? '<button id="restoreTest" class="action gold">Exit test</button>' : ''}
+      </details>
+      <section ${beforeTest ? 'hidden' : ''}>
+      <h3>Progress</h3><p>${saveBlocked ? 'Autosave paused. Import a compatible save or start over to resume.' : 'Progress saves in this browser. Export a copy to continue on another device.'}</p>
       <div class="actions"><button class="action" id="export">Export save</button><button class="action" id="load">Import save</button></div>
       <button class="action" id="restart">Start over</button>
+      </section>
       <h3>How to play</h3>
-      <p>Tap or drag two elements together. You can use an element twice. Tap a filled slot to clear it.</p>
-      <p>Choose a silhouette for clues. A dimmed element has no new uses. With one ingredient selected, ✓ marks a known result and × marks a failed pair.</p>
+      <p>Tap or drag elements together. You can use the same element more than once. Tap a filled slot to clear it.${world.capacity() > 2 ? ' Select two or more ingredients and press Fuse.' : ''}</p>
+      <p>Choose a silhouette for clues. A dimmed element has no new uses. When choosing another ingredient, ✓ marks a known result and × marks a failed combination.</p>
       <p>Open the index for stories and recipes. Press F for fullscreen and Esc to clear a slot or go back.</p>
       </div>`,
       )
     )
       return;
+    $('#debug').onclick = (ev) => {
+      const option = ev.target.closest('[data-complete]');
+      if (option) startTest(+option.dataset.complete);
+    };
+    if ($('#restoreTest')) $('#restoreTest').onclick = exitTest;
     $('#audio').onchange = toggleSound;
     $('#motion').onchange = (e) => {
       reduced = e.target.checked;
@@ -876,6 +809,37 @@
     $('#load').onclick = () => $('#import').click();
     $('#restart').onclick = () => replaceSave({ version: 1, found: starters, failed: [], sound, reduced }, true);
   };
+  function refreshProgress() {
+    if (dialog.open) dialog.close();
+    Sound.enable(sound);
+    preferences();
+    clearFilters();
+    buildList(inventory);
+    updateInventory();
+    resetSlots();
+    inventory.scrollTop = 0;
+    drawer(false);
+    $('#exitTest').hidden = !beforeTest;
+  }
+  function startTest(tier) {
+    // Start at an exact tier boundary, even if the real player is much further ahead.
+    if (!beforeTest) beforeTest = { data: snapshot(), saveBlocked };
+    const completed = all.filter((e) => e.tier <= tier).map((e) => e.id);
+    restore({ version: 2, found: completed, failed: [], sound, reduced });
+    refreshProgress();
+    const section = inventory.querySelector('[data-tier="' + tier + '"]');
+    inventory.scrollTop += section.getBoundingClientRect().top - inventory.getBoundingClientRect().top - 12;
+    $('#exitTest').title = 'Testing through tier ' + tier + ' · ' + completed.length + ' elements';
+  }
+  function exitTest() {
+    if (!beforeTest || phase === 'flight' || phase === 'reveal') return;
+    restore(beforeTest.data);
+    saveBlocked = beforeTest.saveBlocked;
+    beforeTest = null;
+    refreshProgress();
+    toast('Returned to your game');
+  }
+  $('#exitTest').onclick = exitTest;
   function replaceSave(data, reset = false) {
     panel(
       reset ? 'Start over?' : 'Import progress?',
@@ -891,15 +855,8 @@
         $('#error').textContent = 'Invalid save. Progress kept.';
         return;
       }
-      dialog.close();
       save();
-      Sound.enable(sound);
-      preferences();
-      clearFilters();
-      resetPair();
-      updateInventory();
-      inventory.scrollTop = 0;
-      drawer(false);
+      refreshProgress();
       toast(reset ? 'New game started' : 'Progress imported');
     };
   }
@@ -909,7 +866,7 @@
     e.target.value = '';
     let data;
     try {
-      if (file.size < 100000) data = JSON.parse(await file.text());
+      data = JSON.parse(await file.text());
     } catch {
       data = null;
     }
@@ -925,7 +882,7 @@
     }
     if (phase !== 'play') animateFusion(ms);
     if ((!reduced && time - lastScene > 66) || lastScene === -Infinity) {
-      scene(reduced ? 0 : time / 1000, found);
+      scene(reduced ? 0 : time / 1000);
       lastScene = time;
     }
     paint(motionTime());
@@ -946,8 +903,12 @@
   window.render_game_to_text = () =>
     JSON.stringify({
       mode: dialog.open ? $('#title').textContent : phase,
-      era: 'Primordial',
-      pair,
+      era: world.era().name,
+      testing: !!beforeTest,
+      highestTier: world.highest,
+      capacity: world.capacity(),
+      pair: ingredients(),
+      ingredients: ingredients(),
       result: phase === 'merge' ? null : result,
       found: [...found],
       total: all.length,

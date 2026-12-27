@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check ELEMENT_RECIPES.md. Run: python3 tools/validate.py (exit code 1 on problems)."""
 import collections
+import json
 import re
 import sys
 from pathlib import Path
@@ -26,7 +27,11 @@ errors = []
 text = (Path(__file__).resolve().parent.parent / "ELEMENT_RECIPES.md").read_text(encoding="utf-8")
 
 els, tier = {}, None
+era_names = []
 for line in text.splitlines():
+    era = re.match(r"## ([IVX]+)\. (.+)", line)
+    if era:
+        era_names.append(era.groups())
     heading = re.match(r"### Tier (\d+)", line)
     if heading:
         tier = int(heading[1])
@@ -38,7 +43,7 @@ for line in text.splitlines():
         errors.append(f"duplicate name: {name}")
     if not story:
         errors.append(f"no story: {name}")
-    els[name] = {"id": int(ident), "tier": tier, "cat": category,
+    els[name] = {"id": int(ident), "tier": tier, "cat": category, "story": story,
                  "in": [] if recipe == "—" else recipe.split(" + ")}
 
 if [e["id"] for e in els.values()] != list(range(1, len(els) + 1)):
@@ -94,5 +99,19 @@ if not errors:
                 elif (other in ancestors(name)) != wanted:
                     errors.append(f"{name}: history {verb} {other}")
 
-print("\n".join(errors) if errors else f"OK: {len(els)} elements")
-sys.exit(1 if errors else 0)
+if errors:
+    sys.exit("\n".join(errors))
+if "--json" in sys.argv:
+    def slug(name):
+        return name.lower().replace(" ", "-")
+
+    if len(era_names) != len(ERAS):
+        sys.exit("Missing era heading")
+    eras = [dict(numeral=num, name=name, start=lo, end=hi, slots=slots)
+            for (num, name), (lo, hi, _, slots) in zip(era_names, ERAS)]
+    entries = [dict(id=slug(name), number=e["id"], name=name, tier=e["tier"],
+                    category=e["cat"], story=e["story"], recipe=list(map(slug, e["in"])))
+               for name, e in els.items()]
+    print(json.dumps(dict(eras=eras, entries=entries), ensure_ascii=False))
+else:
+    print(f"OK: {len(els)} elements")

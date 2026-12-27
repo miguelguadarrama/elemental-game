@@ -7,14 +7,38 @@
     <title>Elemental · Primordial</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="game/style.css" />
+    <!-- Sonnet scripts (generated) -->
     <script defer src="graphic-test/sonnet-5.6/engine.js"></script>
     <script defer src="graphic-test/sonnet-5.6/lib.js"></script>
     <script defer src="graphic-test/sonnet-5.6/elements.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/families.js"></script>
     <script defer src="graphic-test/sonnet-5.6/elements-more.js"></script>
-    <script defer src="graphic-test/sonnet-5.6/catalog.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier3.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier4.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier5.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier6.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier7.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier8.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier9.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier10.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier11.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier12.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier13.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier14.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier15.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier16.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier17.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier18.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier19.js"></script>
+    <script defer src="graphic-test/sonnet-5.6/elements-tier20.js"></script>
+    <!-- End Sonnet scripts -->
+    <script defer src="game/catalog.js"></script>
+    <script defer src="game/riddles.js"></script>
+    <script defer src="game/world.js"></script>
     <script defer src="game/art.js"></script>
     <script defer src="game/scene.js"></script>
     <script defer src="game/audio.js"></script>
+    <script defer src="game/views.js"></script>
     <script defer src="game/game.js"></script>
   </head>
   <body>
@@ -40,14 +64,12 @@
           <h2 data-pixel="Primordial">Primordial</h2>
         </div>
         <div id="altar">
-          <div id="pair">
-            <button class="slot" aria-label="Choose first element"></button>
-            <span class="link" data-icon="spark"></span>
-            <button class="slot" aria-label="Choose second element"></button>
-          </div>
+          <div id="slots"></div>
+          <button id="fuse" class="action gold" hidden>Fuse</button>
           <p id="prompt" aria-live="polite"></p>
           <div id="outcome"></div>
         </div>
+        <button id="exitTest" class="glass" hidden>Exit test</button>
         <button id="hint" class="glass"><span data-icon="bulb"></span>Hint</button>
         <button
           id="expand"

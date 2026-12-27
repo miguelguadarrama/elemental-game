@@ -202,6 +202,9 @@ main {
 .era h2 {
   height: clamp(23px, min(5.3cqh, 9cqw), 60px);
 }
+.era h2 svg {
+  margin-inline: auto;
+}
 #altar {
   position: absolute;
   top: 35%;
@@ -210,7 +213,7 @@ main {
   --size: min(28cqw, 20cqh, 205px);
   width: 100%;
 }
-#pair {
+#slots {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -622,7 +625,7 @@ details:not([open]) .tier > svg {
   background: var(--gold);
   box-shadow: 0 0 8px currentColor;
 }
-#pair.vanish {
+#slots.vanish {
   opacity: 0;
   pointer-events: none;
 }
@@ -1293,7 +1296,7 @@ dialog h3 {
   animation: none !important;
   transition: none !important;
 }
-.still #pair .slot,
+.still #slots .slot,
 .still .tile {
   transform: none;
 }
@@ -1353,4 +1356,126 @@ dialog h3 {
 }
 #reveal i {
   z-index: -1;
+}
+
+/* Additional slots appear when the upcoming era permits larger recipes. */
+#altar.multi {
+  --size: min(22cqw, 16cqh, 160px);
+  top: 33%;
+}
+#altar[data-capacity='4'] {
+  --size: min(18cqw, 15cqh, 144px);
+}
+.multi .link {
+  width: calc(var(--size) * 0.35);
+}
+.multi .link svg {
+  width: 45%;
+}
+.multi .slot b {
+  width: max-content;
+  max-width: 128%;
+  font-size: clamp(10px, 1.5cqh, 14px);
+  padding: 2px 5px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  translate: 0 30%;
+}
+#fuse {
+  position: absolute;
+  top: calc(100% + 3cqh);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 90%;
+  min-width: 108px;
+  height: clamp(30px, 5cqh, 44px);
+  box-shadow:
+    0 3px 0 #8d543d,
+    0 0 22px #ffae4644;
+}
+#fuse:disabled {
+  background: #282240;
+  border-color: #86728b;
+  color: #d6c9db;
+  box-shadow: none;
+}
+#options:has([aria-label='Era']),
+#refine:has([aria-label='Era']) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+select[aria-label='Era'] {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.tile span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tile span.long {
+  font-size: 11px;
+  padding: 0 3px;
+  line-height: 1.05;
+}
+.tile:has(.long) canvas {
+  width: 55%;
+  height: auto;
+}
+@media (max-width: 365px), (max-height: 650px) and (orientation: portrait) {
+  #inventory .tile:not(.origins .tile) canvas {
+    height: 52%;
+    width: auto;
+  }
+  #inventory .tile span.long {
+    font-size: 10px;
+    padding: 0 1px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #inventory .tile:has(.long) canvas {
+    height: 54%;
+    width: auto;
+  }
+}
+.node {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.1;
+}
+.chapter summary {
+  color: var(--gold);
+  padding: 10px;
+  text-align: left;
+}
+.chapter {
+  border-top: 1px solid var(--line);
+}
+#mapEra {
+  flex: none;
+  max-width: 45%;
+}
+
+#debug {
+  margin-top: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+#debug summary {
+  color: var(--gold);
+  font-size: 15px;
+}
+#debug .actions {
+  justify-content: flex-start;
+}
+#debug .actions button {
+  min-width: 66px;
+}
+#exitTest {
+  left: 50%;
+  translate: -50% 0;
+  border-color: var(--gold);
+  color: var(--gold);
 }

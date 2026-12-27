@@ -29,30 +29,77 @@ const Art = (() => {
       e.draw(g, shadow || tick < 0 ? e.still || 0 : tick / 32, e.ramps);
       image = g.toImageData(ctx, shadow ? 0x454866 : null);
       if (frames.size >= 1024) frames.delete(frames.keys().next().value);
-      frames.set(key, image);
     }
+    // Promote visible frames before eviction, including shared art in the index.
+    frames.delete(key);
+    frames.set(key, image);
     ctx.putImageData(image, 0, 0);
+    c.frameKey = key;
   }
   const sprite = (id, hidden = false) =>
     `<canvas width="${N}" height="${N}" data-sprite="${id}" ${hidden ? 'data-shadow="1"' : ''} aria-hidden="true"></canvas>`;
-  let last;
+  // Only visible canvases participate in the animation loop. Intersection
+  // changes also paint still images while reduced motion is enabled.
+  const visible = new Set();
+  let last = 0;
+  function render(c) {
+    const tick = c.dataset.shadow || (c.closest('#graph') && visible.size > 32) ? -1 : last;
+    const key = c.dataset.sprite + (c.dataset.shadow ? ':sil' : ':' + tick);
+    if (c.frameKey !== key) draw(c, tick);
+  }
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting && target.isConnected) {
+        visible.add(target);
+        render(target);
+      } else visible.delete(target);
+    }
+  });
+  function watch(node, added) {
+    if (node.nodeType !== 1) return;
+    const visit = (c) => {
+      if (added) observer.observe(c);
+      else {
+        observer.unobserve(c);
+        visible.delete(c);
+      }
+    };
+    if (node.matches('canvas[data-sprite]')) visit(node);
+    else node.querySelectorAll('canvas[data-sprite]').forEach(visit);
+  }
+  new MutationObserver((records) => {
+    for (const record of records) {
+      record.removedNodes.forEach((node) => watch(node, false));
+      record.addedNodes.forEach((node) => watch(node, true));
+    }
+  }).observe(document.body, { childList: true, subtree: true });
   function paint(ms, force = false) {
     const tick = ms < 0 ? -1 : Math.floor(((ms % 2700) / 2700) * 32);
     if (!force && last === tick) return;
     last = tick;
-    for (const c of document.querySelectorAll('canvas[data-sprite]')) {
-      if (c.dataset.shadow && c.dataset.painted) continue;
-      const r = c.getBoundingClientRect();
-      // Still frames must also be ready when their scroll container moves.
-      if (tick < 0 || c.dataset.shadow || (r.height && r.bottom > 0 && r.top < innerHeight)) {
-        draw(c, tick);
-        if (c.dataset.shadow) c.dataset.painted = '1';
-      }
+    for (const c of visible) {
+      if (c.isConnected) render(c);
+      else visible.delete(c);
     }
   }
 
   // Narrow pixel lettering with a stepped bevel, in a nine-row grid.
   const glyphs = {
+    ' ': [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    L: [48, 48, 48, 48, 48, 48, 48, 63, 63],
+    f: [7, 12, 12, 31, 12, 12, 12, 12, 12],
+    S: [30, 63, 48, 48, 30, 3, 3, 63, 30],
+    A: [12, 30, 51, 51, 63, 63, 51, 51, 51],
+    g: [0, 0, 31, 51, 51, 31, 3, 51, 30],
+    C: [30, 63, 51, 48, 48, 48, 51, 63, 30],
+    v: [0, 0, 51, 51, 51, 51, 51, 30, 12],
+    z: [0, 0, 63, 3, 6, 12, 24, 48, 63],
+    I: [15, 6, 6, 6, 6, 6, 6, 6, 15],
+    u: [0, 0, 51, 51, 51, 51, 51, 51, 31],
+    s: [0, 0, 31, 48, 48, 30, 3, 3, 62],
+    y: [0, 0, 51, 51, 51, 31, 3, 51, 30],
+    M: [195, 231, 255, 219, 219, 195, 195, 195, 195],
+    F: [63, 63, 48, 48, 62, 48, 48, 48, 48],
     E: [63, 63, 48, 48, 62, 48, 48, 63, 63],
     l: [6, 6, 6, 6, 6, 6, 6, 6, 3],
     e: [0, 0, 30, 51, 51, 63, 48, 51, 30],
@@ -77,8 +124,9 @@ const Art = (() => {
       });
       x += w + 1;
     }
-    const id = el.dataset.pixel;
-    el.innerHTML = `<svg role="img" aria-label="${id}" viewBox="0 0 ${x - 1} 9" shape-rendering="crispEdges">
+    const name = el.dataset.pixel;
+    const id = name.replaceAll(' ', '-');
+    el.innerHTML = `<svg role="img" aria-label="${name}" viewBox="0 0 ${x - 1} 9" shape-rendering="crispEdges">
       <linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset=".65" stop-color="#fff4d7"/><stop offset="1" stop-color="#ffda9a"/></linearGradient>
       <path fill="url(#${id})" d="${path}"/></svg>`;
   }
@@ -97,6 +145,7 @@ const Art = (() => {
     back: 'M20 12H4M11 5L4 12L11 19',
     check: 'M4 12L10 18L21 6',
     down: 'M6 9L12 15L18 9',
+    Craft: 'M3 20L12 11M10 6L14 2L22 10L18 14ZM3 20L5 22L14 13',
     Matter: 'M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22',
     Sky: 'M6 19a4 4 0 1 1 0 -8a6 6 0 1 1 12 0a4 4 0 1 1 0 8Z',
     Life: 'M4 18C0 3 14 7 20 3Q22 22 4 18ZM3 21L14 10',
@@ -111,5 +160,5 @@ const Art = (() => {
     `<svg viewBox="0 0 24 24" aria-hidden="true">${name === 'gem' ? gem : name === 'spark' ? spark : `<path d="${paths[name]}" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`}</svg>`;
   document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
   document.querySelectorAll('[data-pixel]').forEach(lettering);
-  return { sprite, color, paint, icon };
+  return { sprite, color, paint, icon, lettering };
 })();
