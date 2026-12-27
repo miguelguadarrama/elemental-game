@@ -1,5 +1,7 @@
 # Elemental
 
+**▶ Play it in your browser:** <https://miguelguadarrama.github.io/elemental-game/>
+
 A discovery game that runs entirely in the browser. Start with four elements — Fire, Water, Earth, Air — and combine them to discover new ones, from raw nature through the present day and on into the future. The animated landscape behind the elements advances as you play.
 
 All 600 elements across tiers 0–20 are in the game. Every discovery has an animated drawing, a riddle and a story; your first discovery in a new era changes the landscape. The art is pixel art drawn entirely in code — there are no image files.
@@ -8,7 +10,7 @@ Design details live in [GAME_DESIGN.md](GAME_DESIGN.md). The full recipe catalog
 
 ## Playing
 
-Open `index.html` directly in a browser. No install, build or server is needed, and the game works offline. Progress is saved in local storage, with export and import in Settings so a long game is not tied to one device.
+Play [online](https://miguelguadarrama.github.io/elemental-game/), or open `index.html` directly in a browser. No install, build or server is needed, and the game works offline. Progress is saved in local storage, with export and import in Settings so a long game is not tied to one device.
 
 - **Combine** elements by dragging them together or by tapping to fill the slots, then press **Fuse**. On touch screens, press and hold an element to drag it.
 - **Recipes** take two ingredients at first, growing to three and four in later tiers. A set of ingredients produces at most one result, and each element has exactly one recipe.
