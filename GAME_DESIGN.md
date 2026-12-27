@@ -319,7 +319,7 @@ Design constraints:
 
 | | Desktop (wide) | Mobile (portrait) |
 |---|---|---|
-| Combine | Drag together, or click to fill slots | Tap to fill slots, or drag |
+| Combine | Drag together, or click to fill slots | Tap to fill slots, or press and hold to drag |
 | Inventory | Side panel with search | Bottom drawer with search |
 | Index | Beside the stage | Full screen |
 

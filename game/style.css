@@ -700,11 +700,12 @@ details:not([open]) .tier > svg {
   filter: drop-shadow(0 0 13px var(--glow));
   width: 80px;
 }
-/* Drag the artwork vertically even in a scrolling inventory. The surrounding
-   card and its label remain native vertical scroll targets. */
+/* Cards stay native scroll targets; touch dragging starts with press-and-hold. */
+#inventory .tile:not(.locked) {
+  -webkit-touch-callout: none;
+}
 #inventory .tile:not(.locked) canvas {
   pointer-events: auto;
-  touch-action: none;
   cursor: grab;
 }
 .dragging {

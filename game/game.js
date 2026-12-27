@@ -461,41 +461,79 @@
     },
     true,
   );
+  // Touch and pen need a press-and-hold before dragging, so swipes scroll the list.
+  const holdDelay = 400,
+    holdSlop = 10;
+  function cancelDrag() {
+    clearTimeout(dragging?.timer);
+    dragging = null;
+  }
+  function lift(d, x, y) {
+    d.tile.setPointerCapture(d.pointer);
+    d.el = ghost(d.id);
+    document.body.classList.add('dragging');
+    follow(d, x, y);
+  }
+  function follow(d, x, y) {
+    d.el.style.left = x + 'px';
+    d.el.style.top = y + 'px';
+    d.hover?.classList.remove('over');
+    d.hover = hoverAt(x, y);
+    d.hover?.classList.add('over');
+  }
   inventory.onpointerdown = (e) => {
     suppressClick = false;
+    if (!e.isPrimary) return;
+    if (dragging && !dragging.el) cancelDrag();
     const tile = e.target.closest('.tile:not(.locked)');
-    if (!tile || e.button !== 0 || !e.isPrimary || phase !== 'play') return;
-    dragging = { tile, id: tile.dataset.id, x: e.clientX, y: e.clientY, pointer: e.pointerId };
+    if (!tile || e.button !== 0 || phase !== 'play') return;
+    const d = { tile, id: tile.dataset.id, x: e.clientX, y: e.clientY, pointer: e.pointerId };
+    d.hold = e.pointerType !== 'mouse';
+    if (d.hold)
+      d.timer = setTimeout(() => {
+        if (dragging !== d || phase !== 'play' || !tile.isConnected) return;
+        lift(d, d.x, d.y);
+        navigator.vibrate?.(15);
+      }, holdDelay);
+    dragging = d;
   };
-  function hoverAt(e) {
-    return document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile:not(.locked),.slot,#stage');
+  // Once an element is lifted, moving the finger must not scroll the list.
+  inventory.addEventListener(
+    'touchmove',
+    (e) => {
+      if (dragging?.el && e.cancelable) e.preventDefault();
+    },
+    { passive: false },
+  );
+  inventory.addEventListener('scroll', () => {
+    if (dragging && !dragging.el) cancelDrag();
+  });
+  // A long press would otherwise open the browser's context menu mid-drag.
+  inventory.oncontextmenu = (e) => e.preventDefault();
+  function hoverAt(x, y) {
+    return document.elementFromPoint(x, y)?.closest('.tile:not(.locked),.slot,#stage');
   }
   document.addEventListener('pointermove', (e) => {
     const d = dragging;
     if (!d || e.pointerId !== d.pointer) return;
-    if (!d.el) {
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
-      d.tile.setPointerCapture(e.pointerId);
-      d.el = ghost(d.id);
-      document.body.classList.add('dragging');
-    }
-    d.el.style.left = e.clientX + 'px';
-    d.el.style.top = e.clientY + 'px';
-    d.hover?.classList.remove('over');
-    d.hover = hoverAt(e);
-    d.hover?.classList.add('over');
+    if (d.el) return follow(d, e.clientX, e.clientY);
+    const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+    if (d.hold) {
+      // Moving before the hold completes means the player is swiping.
+      if (moved > holdSlop) cancelDrag();
+    } else if (moved >= 7) lift(d, e.clientX, e.clientY);
   });
   function drop(e) {
     const d = dragging;
     if (!d || e.pointerId !== d.pointer) return;
-    dragging = null;
+    cancelDrag();
     if (!d.el) return;
     d.el.remove();
     d.hover?.classList.remove('over');
     document.body.classList.remove('dragging');
     suppressClick = true;
     if (e.type === 'pointercancel') return;
-    const b = hoverAt(e);
+    const b = hoverAt(e.clientX, e.clientY);
     if (!b) return;
     if (b.dataset.id && b !== d.tile) {
       placed = [];
@@ -778,7 +816,7 @@
       <button class="action" id="restart">Start over</button>
       </section>
       <h3>How to play</h3>
-      <p>Tap or drag elements together. You can use the same element more than once. Tap a filled slot to clear it.${world.capacity() > 2 ? ' Select two or more ingredients and press Fuse.' : ''}</p>
+      <p>Tap or drag elements together (on a touch screen, press and hold an element to drag it). You can use the same element more than once. Tap a filled slot to clear it.${world.capacity() > 2 ? ' Select two or more ingredients and press Fuse.' : ''}</p>
       <p>Choose a silhouette for clues. A dimmed element has no new uses. When choosing another ingredient, ✓ marks a known result and × marks a failed combination.</p>
       <p>Open the index for stories and recipes. Press F for fullscreen and Esc to clear a slot or go back.</p>
       </div>`,

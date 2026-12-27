@@ -10,7 +10,7 @@ Design details live in [GAME_DESIGN.md](GAME_DESIGN.md). The full recipe catalog
 
 Open `index.html` directly in a browser. No install, build or server is needed, and the game works offline. Progress is saved in local storage, with export and import in Settings so a long game is not tied to one device.
 
-- **Combine** elements by dragging them together or by tapping to fill the slots, then press **Fuse**.
+- **Combine** elements by dragging them together or by tapping to fill the slots, then press **Fuse**. On touch screens, press and hold an element to drag it.
 - **Recipes** take two ingredients at first, growing to three and four in later tiers. A set of ingredients produces at most one result, and each element has exactly one recipe.
 - **The index** lists every element from the start. Unreached tiers show a silhouette, the category and the ingredient count; a discovery in the tier below reveals names; making an element shows its art, story and the full chain that led to it.
 - **Tiers** gate strictly: an element's tier is one higher than its highest ingredient, so nothing can be skipped. The first discovery in a tier reveals names in the next tier. Discovering a tier 8 element opens the third slot when tier 9 is included; the fourth opens similarly for tier 14.
